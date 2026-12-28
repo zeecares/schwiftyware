@@ -1,0 +1,23 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Liquid meets liquid · Schwiftyware experiments</title><link rel="stylesheet" href="exp.css"></head><body><header><a href="index.html">Schwifty experiments</a><nav><a href="e1-point-say.html">Point</a><a href="e2-definitions.html">Definitions</a><a href="e3-rules-cells.html">Rules</a><a href="e4-live-objects.html">Objects</a><a href="e5-intent-cache.html">Regenerate</a><a href="e6-liquid-meets.html">Negotiate</a></nav></header><main>
+<p class="muted">E6 · Question: when my liquid meets yours, who referees?</p><h1>Liquid meets liquid.</h1>
+<p class="lede">Two rule sets. One shared thing. A referee gate both sides agreed to. Both kept, or plain refusal.</p>
+<div class="try"><strong>60 seconds:</strong><ol><li>Family rule: quiet after 20:00. Kids rule: game night Friday.</li><li>Propose “game night Friday 21:00, loud”. Refused, with both reasons.</li><li>Propose the compromise. Both rule sets survive.</li></ol></div>
+<div class="grid"><div class="card"><h2>Family</h2><p>Quiet after 20:00.<br>Everyone sleeps enough.</p></div>
+<div class="card"><h2>Kids</h2><p>Game night every Friday.<br>Fair turns, nobody left out.</p></div></div>
+<div class="card"><label>Proposal <select id="prop">
+<option value="loud21">Game night Friday 21:00, loud</option>
+<option value="early">Game night Friday 18:30, quiet after 20:00</option>
+<option value="cancel">Cancel game night</option>
+<option value="exclude">Game night, Franky sits out</option></select></label>
+<div class="row"><button id="go">Ask the referee</button><button id="undo" class="ghost">Undo</button></div>
+<div id="state"></div><div id="out"></div></div>
+</main><script src="core.js"></script><script>
+const S=SchwiftyExp;let state={plan:"Undecided"},history=[];
+const plans={loud21:{plan:"Friday 21:00 loud",hour:21,game:true,allIn:true},early:{plan:"Friday 18:30, quiet 20:00",hour:18.5,game:true,allIn:true},cancel:{plan:"No game night",hour:18,game:false,allIn:true},exclude:{plan:"Friday, Franky sits out",hour:18.5,game:true,allIn:false}};
+const checks=[{rule:"Family: quiet after 20:00",check:(b,a)=>a.hour<20||"Starts after quiet time"},{rule:"Kids: game night happens",check:(b,a)=>a.game||"Game night cancelled"},{rule:"Kids: nobody left out",check:(b,a)=>a.allIn||"Someone is excluded"}];
+function render(){stateEl=document.getElementById("state");stateEl.innerHTML=`<p><strong>Shared plan:</strong> ${S.esc(state.plan)}</p>`}
+go.onclick=()=>{const next=plans[prop.value];const v=S.gate(state,next,checks);const r=S.receipt("propose "+next.plan,state,next,v);out.innerHTML=S.receiptHtml(r);
+ if(v.ok){history.push(S.clone(state));state=next;render()}};
+undo.onclick=()=>{if(history.length){state=history.pop();render()}};
+render();
+</script></body></html>

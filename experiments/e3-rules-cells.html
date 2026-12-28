@@ -1,0 +1,23 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Rules and cells · Schwiftyware experiments</title><link rel="stylesheet" href="exp.css"></head><body><header><a href="index.html">Schwifty experiments</a><nav><a href="e1-point-say.html">Point</a><a href="e2-definitions.html">Definitions</a><a href="e3-rules-cells.html">Rules</a><a href="e4-live-objects.html">Objects</a><a href="e5-intent-cache.html">Regenerate</a><a href="e6-liquid-meets.html">Negotiate</a></nav></header><main>
+<p class="muted">E3 · Question: can behavior be rules over facts, diffed before it lands?</p><h1>Rules and cells.</h1>
+<p class="lede">Facts in. Rules derive the rest. Preview the impact. Commit only if the frozen rule holds.</p>
+<div class="try"><strong>60 seconds:</strong><ol><li>Raise “Food” to 90.</li><li>Preview: total and warning change before anything lands.</li><li>Commit. Then try Food 200: budget rule refuses.</li></ol></div>
+<div class="card"><table><tr><th>Fact</th><th>€</th></tr>
+<tr><td>Food</td><td><input id="food" type="number" value="60"></td></tr>
+<tr><td>Travel</td><td><input id="travel" type="number" value="25"></td></tr>
+<tr><td>Fun</td><td><input id="fun" type="number" value="15"></td></tr></table>
+<p class="muted">Rules: total = food+travel+fun · warn if food &gt; half · frozen: total ≤ 150</p>
+<div class="row"><button id="preview">Preview impact</button><button id="commit">Commit</button><button id="undo" class="ghost">Undo</button></div>
+<div id="derived"></div><div id="out"></div></div>
+</main><script src="core.js"></script><script>
+const S=SchwiftyExp;let facts={food:60,travel:25,fun:15},history=[];
+const derive=f=>({total:f.food+f.travel+f.fun,warning:f.food>(f.food+f.travel+f.fun)/2?"Food is over half":"Balanced"});
+const read=()=>({food:+food.value||0,travel:+travel.value||0,fun:+fun.value||0});
+function show(f,label){const d=derive(f);derived.innerHTML=`<div class="card"><strong>${label}</strong><br>Total €${d.total}<br>${d.warning}</div>`}
+show(facts,"Now");
+preview.onclick=()=>{const before=derive(facts),after=derive(read());out.innerHTML=`<div class="receipt ok"><strong>Behavior diff, before landing</strong><br>Total €${before.total} → €${after.total}<br>${before.warning} → ${after.warning}</div>`};
+commit.onclick=()=>{const next=read();const v=S.gate(facts,next,[{rule:"Frozen: total stays ≤ €150",check:(b,a)=>derive(a).total<=150||"Total would be €"+derive(a).total},{rule:"Facts are never negative",check:(b,a)=>Object.values(a).every(x=>x>=0)||"Negative fact"}]);
+ const r=S.receipt("commit facts "+JSON.stringify(next),derive(facts),derive(next),v);out.innerHTML=S.receiptHtml(r);
+ if(v.ok){history.push(S.clone(facts));facts=next;show(facts,"Now")}};
+undo.onclick=()=>{if(history.length){facts=history.pop();food.value=facts.food;travel.value=facts.travel;fun.value=facts.fun;show(facts,"Now")}};
+</script></body></html>

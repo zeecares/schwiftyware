@@ -1,0 +1,27 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Point, say, changed · Schwiftyware experiments</title><link rel="stylesheet" href="exp.css"></head><body><header><a href="index.html">Schwifty experiments</a><nav><a href="e1-point-say.html">Point</a><a href="e2-definitions.html">Definitions</a><a href="e3-rules-cells.html">Rules</a><a href="e4-live-objects.html">Objects</a><a href="e5-intent-cache.html">Regenerate</a><a href="e6-liquid-meets.html">Negotiate</a></nav></header><main>
+<p class="muted">E1 · Question: can change start with a finger, not a file?</p><h1>Point. Say. Changed.</h1>
+<p class="lede">Tap any thing. Say what should be different. It changes, with proof. Share the change itself.</p>
+<div class="try"><strong>60 seconds:</strong><ol><li>Tap “Water the plants”.</li><li>Tap “make it bigger”.</li><li>Tap Share change. Open the link: same change lands there.</li><li>Try “delete everything”. Watch the refusal.</li></ol></div>
+<div id="board"></div>
+<div class="card"><label>Say it <input id="ask" placeholder="make it bigger / mark done / rename to … / delete everything"></label>
+<div class="row"><button data-ask="make it bigger">make it bigger</button><button data-ask="mark done">mark done</button><button data-ask="paint it green">paint it green</button><button data-ask="delete everything">delete everything</button></div>
+<div class="row"><button id="go">Change it</button><button id="undo" class="ghost">Undo</button><button id="share" class="ghost">Share change</button></div>
+<p class="muted">Agent simulated and labelled: deterministic phrases, no model. The gate and receipt are real.</p><div id="out"></div></div>
+</main><script src="core.js"></script><script>
+const S=SchwiftyExp;let items=[{id:1,text:"Water the plants",big:false,done:false,color:""},{id:2,text:"Book dentist",big:false,done:false,color:""},{id:3,text:"Lawrence reads, Franky spots",big:false,done:false,color:""}];
+let selected=1,history=[],lastChange=null;
+const checks=[{rule:"Nothing is deleted by pointing",check:(b,a)=>a.length>=b.length||"That would delete things."},{rule:"Only the pointed thing changes",check:(b,a)=>a.filter((x,i)=>JSON.stringify(x)!==JSON.stringify(b[i])).length<=1||"More than the pointed thing changed."}];
+function render(){board.innerHTML=items.map(i=>`<div class="pointable ${i.id===selected?"selected":""} ${i.big?"big":""} ${i.done?"done":""}" data-id="${i.id}" style="${i.color?"background:"+i.color:""}">👉 ${S.esc(i.text)}</div>`).join("");
+document.querySelectorAll(".pointable").forEach(el=>el.onclick=()=>{selected=+el.dataset.id;render()});}
+function apply(change,ask){const before=S.clone(items);let after=S.clone(items);const t=after.find(i=>i.id===selected);
+ if(change==="big")t.big=!t.big;else if(change==="done")t.done=!t.done;else if(change==="green")t.color="#dff3df";else if(change==="delete")after=[];else if(change.startsWith("rename:"))t.text=change.slice(7);
+ const v=S.gate(before,after,checks);const r=S.receipt(ask,before,after,v);out.innerHTML=S.receiptHtml(r);
+ if(v.ok){history.push(before);items=after;lastChange={selected,change,ask};render();}}
+function interpret(ask){const q=ask.toLowerCase();if(/big|bigger|larger/.test(q))return"big";if(/done|finish/.test(q))return"done";if(/green|paint|colour|color/.test(q))return"green";if(/delete|remove all|everything/.test(q))return"delete";const m=ask.match(/rename to (.+)/i);if(m)return"rename:"+m[1];return null;}
+document.querySelectorAll("[data-ask]").forEach(b=>b.onclick=()=>{ask.value=b.dataset.ask;go.click()});
+go.onclick=()=>{const c=interpret(ask.value);if(!c){out.innerHTML='<div class="receipt no"><strong>Not understood.</strong> Try bigger, done, green, rename to…</div>';return}apply(c,ask.value)};
+undo.onclick=()=>{if(history.length){items=history.pop();render();out.innerHTML='<div class="receipt ok"><strong>Undone.</strong></div>'}};
+share.onclick=async()=>{if(!lastChange){out.innerHTML='<div class="receipt no">Make a change first.</div>';return}const url=location.origin+location.pathname+"#change="+S.encodeChange(lastChange);
+ try{await navigator.clipboard.writeText(url);out.innerHTML='<div class="receipt ok"><strong>Change link copied.</strong><div class="mono">'+S.esc(url)+'</div></div>'}catch(e){out.innerHTML='<div class="receipt ok"><strong>Copy this change link:</strong><div class="mono">'+S.esc(url)+'</div></div>'}};
+render();const m=location.hash.match(/change=([A-Za-z0-9_-]+)/);if(m){try{const c=S.decodeChange(m[1]);selected=c.selected;apply(c.change,c.ask+" (shared)")}catch(e){}}
+</script></body></html>
