@@ -130,10 +130,22 @@ a:hover {
 
 .nav {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   gap: 0.35rem 0.85rem;
   font-family: var(--font-ui);
   font-size: 0.82rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.nav::-webkit-scrollbar {
+  display: none;
+}
+
+.nav a {
+  white-space: nowrap;
+  padding: 0.3rem 0.1rem;
 }
 
 .nav a {
@@ -415,6 +427,19 @@ h1 {
 .inspectable:hover,
 .inspectable.is-selected {
   background: var(--liquid-wash);
+}
+
+.inspectable:focus-visible {
+  outline: 2px solid var(--liquid);
+  outline-offset: 2px;
+  background: var(--liquid-wash);
+}
+
+.ledger-table input[type="checkbox"] {
+  width: 1.05rem;
+  height: 1.05rem;
+  accent-color: var(--liquid);
+  vertical-align: middle;
 }
 
 .total-row {
@@ -875,14 +900,52 @@ h1 {
     grid-template-columns: 1fr;
   }
 
+  /* Slim folding header: one row only. Brand, one horizontally
+     scrollable nav strip, compact reset. Never wraps to extra rows,
+     so sticky chrome stays ~52px on a phone. */
   .header-inner {
-    flex-wrap: wrap;
-    padding: 0.55rem 0;
+    flex-wrap: nowrap;
+    min-height: 3.25rem;
+    padding: 0.35rem 0;
+    gap: 0.5rem;
+  }
+
+  .brand {
+    flex: 0 0 auto;
+    gap: 0.35rem;
+  }
+
+  .brand-name {
+    font-size: 1rem;
+  }
+
+  .brand-mark {
+    width: 0.65rem;
+    height: 0.65rem;
   }
 
   .nav {
-    order: 3;
-    width: 100%;
+    order: initial;
+    flex: 1 1 auto;
+    min-width: 0;
+    gap: 0.2rem 0.7rem;
+    font-size: 0.8rem;
+  }
+
+  .header-actions {
+    flex: 0 0 auto;
+  }
+
+  .header-actions .btn {
+    padding: 0.3rem 0.6rem;
+    font-size: 0.78rem;
+    white-space: nowrap;
+  }
+
+  .section,
+  .act,
+  .hero {
+    scroll-margin-top: 4rem;
   }
 
   h1 {
@@ -917,4 +980,42 @@ h1 {
   .nav {
     min-width: 0;
   }
+}
+
+/* Depth layers: hidden first principles, opened on purpose */
+.depth {
+  margin-top: 1.25rem;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--card);
+  max-width: 46rem;
+}
+.depth summary {
+  cursor: pointer;
+  padding: 0.8rem 1rem;
+  font-family: var(--font-ui);
+  font-weight: 650;
+  color: var(--liquid-deep);
+  list-style: none;
+}
+.depth summary::-webkit-details-marker { display: none; }
+.depth summary::after { content: " +"; color: var(--amber); }
+.depth[open ] summary::after { content: " –"; }
+.depth summary:focus-visible { outline: 2px solid var(--liquid); outline-offset: -2px; }
+.depth-body { padding: 0 1rem 1rem; }
+.depth-body p { margin: 0.55rem 0; }
+.depth-principle { font-weight: 700; }
+.depth .sticky {
+  margin-top: 0.9rem;
+  padding: 0.8rem 1rem;
+  background: var(--liquid-wash);
+  border-left: 4px solid var(--liquid);
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  line-height: 1.35;
+}
+@media (max-width: 480px) {
+  .depth summary { padding: 0.75rem 0.85rem; }
+  .depth-body { padding: 0 0.85rem 0.85rem; }
+  .depth .sticky { font-size: 1.05rem; }
 }

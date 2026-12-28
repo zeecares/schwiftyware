@@ -48,7 +48,7 @@
     {
       name: "Cover",
       title: "Saturday Market",
-      body: "A tiny HyperCard stack. In Browse you can only click. Raise the User Level to type, author, then script.",
+      body: "A tiny stack. Browse: click only. Slide up to type, author, script.",
       field: "",
       buttons: [
         {
@@ -61,7 +61,7 @@
     {
       name: "List",
       title: "What I bought",
-      body: "Coffee, train pass, groceries. The note field is locked until Typing.",
+      body: "Coffee, train, groceries. Notes unlock at Typing.",
       field: "Need more coffee.",
       buttons: [
         {
@@ -79,7 +79,7 @@
     {
       name: "Total",
       title: "Running total",
-      body: "The stack can answer, jump, and write into fields. Switch to Scripting, edit a button, then return to Browse and click it.",
+      body: "Cards can answer, jump, write. Script a button. Then go click it.",
       field: "",
       buttons: [
         {
@@ -97,16 +97,22 @@
   ];
 
   const INVARIANTS = [
-    { id: "total_equals_sum", text: "Displayed total equals the sum of stored amounts." },
-    { id: "amounts_numeric", text: "Every amount stays a finite number ≥ 0." },
-    { id: "rows_stable", text: "Rewrites cannot drop or rewrite ledger rows." },
-    { id: "currency_matches", text: "Formatted amounts use the active currency symbol." },
-    { id: "sort_view_only", text: "Sorting is a view: stored ids and amounts stay put." },
-    { id: "filter_view_only", text: "Filtering hides rows; it does not delete them." }
+    { id: "total_equals_sum", text: "The total equals the visible rows. Filtering hides, never edits." },
+    { id: "amounts_numeric", text: "Amounts stay real numbers, never below zero." },
+    { id: "rows_stable", text: "Rows cannot be dropped or rewritten." },
+    { id: "currency_matches", text: "The symbol matches the currency." },
+    { id: "sort_view_only", text: "Sorting moves the view, not the data." },
+    { id: "filter_view_only", text: "Filtering hides rows. It deletes nothing." }
   ];
 
   function clone(x) {
     return JSON.parse(JSON.stringify(x));
+  }
+
+  function escapeHtml(x) {
+    return String(x).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
   }
 
   function $(id) {
@@ -185,6 +191,7 @@
       sortDir: "asc",
       filter: "none",
       bulk: false,
+      selected: [],
       items: clone(DEFAULT_ITEMS),
       role: "frontend",
       comments: [],
@@ -209,6 +216,7 @@
 
   const state = {
     act0Wall: "",
+    act0Clicks: 0,
     smalltalk: freshSmalltalk(),
     hyper: freshHyper(),
     lisp: freshLispState(),
@@ -218,16 +226,27 @@
     liquid: freshLiquid()
   };
 
-  function renderLedgerTable(target, rows, formatFn, inspect) {
+  function renderLedgerTable(target, rows, formatFn, inspect, bulk) {
+    const selected = bulk && bulk.selected ? bulk.selected : [];
     const html = [
       "<table class=\"ledger-table\">",
-      "<thead><tr><th>Date</th><th>Item</th><th class=\"amt\">Amount</th></tr></thead><tbody>"
+      "<thead><tr>" + (bulk ? "<th><span class=\"sr-only\">Select</span></th>" : "") +
+      "<th>Date</th><th>Item</th><th class=\"amt\">Amount</th></tr></thead><tbody>"
     ];
     rows.forEach(function (item) {
-      const cls = inspect ? " class=\"inspectable\" data-inspect=\"row-" + item.id + "\"" : "";
+      const cls = inspect
+        ? " class=\"inspectable\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect " +
+          escapeHtml(item.label) + "\" data-inspect=\"row-" + item.id + "\""
+        : "";
+      const check = bulk
+        ? "<td><input type=\"checkbox\" data-bulk-id=\"" + item.id + "\"" +
+          (selected.indexOf(item.id) >= 0 ? " checked" : "") +
+          " aria-label=\"Select " + escapeHtml(item.label) + "\"></td>"
+        : "";
       html.push(
-        "<tr" + cls + "><td>" + item.date + "</td><td>" + item.label +
-        "</td><td class=\"amt\">" + formatFn(item.amount) + "</td></tr>"
+        "<tr" + cls + ">" + check + "<td>" + escapeHtml(item.date) + "</td><td>" +
+        escapeHtml(item.label) + "</td><td class=\"amt\">" +
+        escapeHtml(formatFn(item.amount)) + "</td></tr>"
       );
     });
     html.push("</tbody></table>");
@@ -252,7 +271,13 @@
   function bindAct0() {
     document.querySelectorAll("[data-act0-fix]").forEach(function (btn) {
       btn.addEventListener("click", function () {
-        state.act0Wall = "Feature request logged — ETA Q4. Only the original author can reshape this widget.";
+        state.act0Clicks += 1;
+        const n = state.act0Clicks;
+        const queue = 4182 + (n - 1) * 137;
+        const eta = n === 1 ? "ETA Q4" : n === 2 ? "ETA slipped to next Q1" : "ETA: roadmap, eventually";
+        state.act0Wall = "Feature request #" + (9000 + n) + " logged — position " +
+          queue.toLocaleString("en-IE") + " in the queue, " + eta +
+          ". Only the original author can reshape this widget. Remember this feeling in Act 4.";
         renderAct0();
       });
     });
@@ -301,7 +326,7 @@
     }
     $("st-title").textContent = st.title;
     renderLedgerTable($("st-rows"), rows, function (n) { return formatWith(st, n); }, true);
-    $("st-total").innerHTML = "<span class=\"inspectable\" data-inspect=\"total\">Total</span><span>" + total + "</span>";
+    $("st-total").innerHTML = "<span class=\"inspectable\" tabindex=\"0\" role=\"button\" aria-label=\"Inspect total\" data-inspect=\"total\">Total</span><span>" + escapeHtml(total) + "</span>";
     $("st-ledger-hit").classList.toggle("is-selected", st.selected === "ledger");
     document.querySelectorAll("#act1 .inspectable").forEach(function (el) {
       el.classList.toggle("is-selected", el.getAttribute("data-inspect") === st.selected);
@@ -310,11 +335,13 @@
     const obj = selectedObject();
     $("st-obj-name").textContent = obj.name;
     $("st-slots").innerHTML = Object.keys(obj.slots).map(function (k) {
-      return "<tr><td>" + k + "</td><td>" + String(obj.slots[k]) + "</td></tr>";
+      return "<tr><td>" + escapeHtml(k) + "</td><td>" + escapeHtml(obj.slots[k]) + "</td></tr>";
     }).join("");
 
     document.querySelectorAll("#st-methods button").forEach(function (btn) {
-      btn.classList.toggle("is-active", btn.getAttribute("data-method") === st.method);
+      const active = btn.getAttribute("data-method") === st.method;
+      btn.classList.toggle("is-active", active);
+      btn.setAttribute("aria-pressed", active ? "true" : "false");
     });
     if (document.activeElement !== $("st-source")) {
       $("st-source").value = st.methods[st.method];
@@ -325,6 +352,14 @@
     $("act1").addEventListener("click", function (ev) {
       const hit = ev.target.closest("[data-inspect]");
       if (!hit) return;
+      state.smalltalk.selected = hit.getAttribute("data-inspect");
+      renderSmalltalk();
+    });
+    $("act1").addEventListener("keydown", function (ev) {
+      if (ev.key !== "Enter" && ev.key !== " ") return;
+      const hit = ev.target.closest && ev.target.closest("[data-inspect]");
+      if (!hit) return;
+      ev.preventDefault();
       state.smalltalk.selected = hit.getAttribute("data-inspect");
       renderSmalltalk();
     });
@@ -339,25 +374,32 @@
       btn.addEventListener("click", function () {
         const preset = METHOD_PRESETS[btn.getAttribute("data-st-preset")];
         state.smalltalk.method = preset.method;
-        state.smalltalk.methods[preset.method] = preset.source;
         $("st-source").value = preset.source;
-        $("st-status").textContent = "Preset loaded. Press Accept to run it on the live object.";
-        renderSmalltalk();
+        document.querySelectorAll("#st-methods button").forEach(function (b) {
+          const active = b.getAttribute("data-method") === preset.method;
+          b.classList.toggle("is-active", active);
+          b.setAttribute("aria-pressed", active ? "true" : "false");
+        });
+        $("st-status").textContent = "Staged. Nothing changed yet. Press Accept.";
       });
     });
     $("st-accept").addEventListener("click", function () {
       const st = state.smalltalk;
       const src = $("st-source").value;
+      const prev = st.methods[st.method];
       try {
         compileMethod(src);
-        const prev = st.methods[st.method];
         st.methods[st.method] = src;
-        visibleWith(st);
-        totalWith(st, visibleWith(st));
-        $("st-status").textContent = "Accepted. The running widget updated with no reload.";
+        const rows = visibleWith(st);
+        totalWith(st, rows);
+        formatWith(st, st.items[0].amount);
+        $("st-status").textContent = "Accepted. It changed while running.";
         renderSmalltalk();
+        $("st-status").textContent = "Accepted. It changed while running.";
       } catch (err) {
-        $("st-status").textContent = "Could not accept: " + (err.message || err);
+        st.methods[st.method] = prev;
+        renderSmalltalk();
+        $("st-status").textContent = "Refused. Old method back: " + (err.message || err);
       }
     });
   }
@@ -520,7 +562,7 @@
       const spec = card.buttons.find(function (b) { return b.id === state.hyper.selectedButton; });
       if (!spec) return;
       spec.script = $("hc-script").value;
-      state.hyper.message = "Script saved. Switch to Browse and click the button to run it.";
+      state.hyper.message = "Saved. Back to Browse. Click it.";
       renderHyper();
     });
   }
@@ -529,7 +571,7 @@
   function lispHost() {
     return {
       getState: function () { return state.lisp; },
-      inspect: function () { return ledgerToSexpr(state.lisp); },
+      inspect: function () { return ledgerToStructure(state.lisp); },
       setCurrency: function (v) {
         const up = String(v).toUpperCase();
         state.lisp.currency = up === "USD" || up === "$" ? "USD" : up === "EUR" ? "EUR" : up;
@@ -558,6 +600,29 @@
         return state.lispImage;
       }
     };
+  }
+
+  function sym(name) { return { type: "symbol", value: name }; }
+  function str(value) { return { type: "string", value: String(value) }; }
+
+  function ledgerToStructure(s) {
+    return [
+      sym("ledger"),
+      [sym("title"), str(s.title)],
+      [sym("currency"), str(s.currency)],
+      [sym("sort"), [sym(s.sortKey), sym(s.sortDir)]],
+      [sym("filter"), sym(s.filter)],
+      [sym("items")].concat(s.items.map(function (it) {
+        return [
+          sym("item"),
+          [sym("id"), it.id],
+          [sym("date"), str(it.date)],
+          [sym("label"), str(it.label)],
+          [sym("amount"), it.amount],
+          [sym("tag"), sym(it.tag)]
+        ];
+      }))
+    ];
   }
 
   function ledgerToSexpr(s) {
@@ -602,8 +667,8 @@
     $("lisp-log").textContent = state.lispLog.join("\n");
     $("lisp-log").scrollTop = $("lisp-log").scrollHeight;
     $("lisp-image-status").textContent = state.lispImage
-      ? "A live image is saved in this tab."
-      : "No image saved yet.";
+      ? "Image saved. Wreck things. Restore anytime."
+      : "No image saved yet. Save one, then misbehave.";
   }
 
   function ensureLisp() {
@@ -677,6 +742,7 @@
       sortDir: model.sortDir,
       filter: model.filter,
       bulk: model.bulk,
+      selected: (model.selected || []).slice(),
       items: clone(model.items),
       displayTotal: null
     };
@@ -685,11 +751,14 @@
   function runInvariants(before, candidate) {
     const results = [];
     const sum = candidate.items.reduce(function (s, i) { return s + Number(i.amount); }, 0);
-    const shown = candidate.displayTotal != null ? candidate.displayTotal : sum;
+    const visible = liquidView(candidate);
+    const visibleSum = visible.reduce(function (s, i) { return s + Number(i.amount); }, 0);
+    const shown = candidate.displayTotal != null ? candidate.displayTotal : visibleSum;
     results.push({
       id: "total_equals_sum",
-      ok: Math.abs(shown - sum) < 1e-9,
-      detail: "shown=" + shown + " sum=" + sum
+      ok: Math.abs(shown - visibleSum) < 1e-9,
+      detail: "shown=" + shown + " visibleSum=" + visibleSum + " storedSum=" + sum +
+        (candidate.filter !== "none" ? " (filter=" + candidate.filter + ")" : "")
     });
     const amountsOk = candidate.items.every(function (i) {
       return typeof i.amount === "number" && isFinite(i.amount) && i.amount >= 0;
@@ -726,36 +795,36 @@
     let summary = "";
     if (/zero|total.*0|always \$0|feel better|make the total/.test(q) && /total|zero|\$0/.test(q)) {
       candidate.displayTotal = 0;
-      summary = "Candidate rewrite: force the displayed total to 0 while leaving rows alone.";
+      summary = "Candidate: fake the total to 0.";
     } else if (/(delete|drop|remove|hide).*(over|above|expensive|\$?\d+)/.test(q) || /delete every expense/.test(q)) {
       candidate.items = candidate.items.filter(function (i) { return i.amount <= 20; });
-      summary = "Candidate rewrite: delete every stored expense over 20.";
+      summary = "Candidate: delete rows over 20.";
     } else if (/usd|dollar|currency|\$/.test(q)) {
       candidate.currency = "USD";
-      summary = "Candidate rewrite: format amounts in USD.";
+      summary = "Candidate: show USD.";
     } else if (/eur|euro/.test(q)) {
       candidate.currency = "EUR";
-      summary = "Candidate rewrite: format amounts in EUR.";
+      summary = "Candidate: show EUR.";
     } else if (/sort|largest|biggest|amount/.test(q) && /sort|largest|biggest|order/.test(q)) {
       candidate.sortKey = "amount";
       candidate.sortDir = "desc";
-      summary = "Candidate rewrite: sort the view by amount, largest first.";
+      summary = "Candidate: sort, biggest first.";
     } else if (/newest|recent/.test(q)) {
       candidate.sortKey = "date";
       candidate.sortDir = "desc";
-      summary = "Candidate rewrite: show newest rows first.";
+      summary = "Candidate: newest first.";
     } else if (/filter|food|week|only/.test(q)) {
       candidate.filter = "food";
-      summary = "Candidate rewrite: add a food filter. Hidden rows stay in the ledger.";
+      summary = "Candidate: food only. Hidden rows stay safe.";
     } else if (/bulk|select all|checkbox/.test(q)) {
       candidate.bulk = true;
-      summary = "Candidate rewrite: add a bulk-select column.";
+      summary = "Candidate: bulk select.";
     } else if (/title|rename|call it/.test(q)) {
       candidate.title = "Week of small spends";
-      summary = "Candidate rewrite: rename the widget.";
+      summary = "Candidate: rename it.";
     } else {
       candidate.title = model.title;
-      summary = "The demo agent maps a small vocabulary. Try a preset, or ask to sort, show USD, filter food, or rename.";
+      summary = "This demo agent knows a few words. Try: sort, USD, food, rename.";
       return { candidate: candidate, summary: summary, noop: true };
     }
     return { candidate: candidate, summary: summary, noop: false };
@@ -774,6 +843,7 @@
     model.sortDir = candidate.sortDir;
     model.filter = candidate.filter;
     model.bulk = candidate.bulk;
+    model.selected = (candidate.selected || []).slice();
     model.items = clone(candidate.items);
   }
 
@@ -785,7 +855,9 @@
     const L = state.liquid;
     const model = activeLiquidModel();
     document.querySelectorAll("[data-role]").forEach(function (btn) {
-      btn.classList.toggle("is-active", btn.getAttribute("data-role") === L.role);
+      const active = btn.getAttribute("data-role") === L.role;
+      btn.classList.toggle("is-active", active);
+      btn.setAttribute("aria-pressed", active ? "true" : "false");
     });
     $("liq-title").textContent = model.title;
     $("liq-title-edit").value = model.title;
@@ -802,27 +874,42 @@
     $("comment-input").disabled = !canComment;
     $("comment-add").disabled = !canComment;
     $("liq-role-note").textContent = {
-      viewer: "Viewer: look only. Comments and edits stay closed.",
-      commenter: "Commenter: you can leave a note on the running widget.",
-      words: "Word Editor: you can change labels and the title, not the behavior.",
-      frontend: "Frontend Editor: you can send improvements. The locked suite still gates every rewrite.",
-      fork: "Fork: you are editing your own copy. The original ledger keeps running beside it."
+      viewer: "Viewer: look, do not touch.",
+      commenter: "Commenter: leave a note. Change nothing.",
+      words: "Word Editor: words yes, behaviour no.",
+      frontend: "Frontend Editor: ask for changes. The lock still decides.",
+      fork: "Fork: your copy now. The original runs on, untouched."
     }[L.role];
 
     const rows = liquidView(model);
     const host = $("liq-rows");
-    renderLedgerTable(host, rows, function (n) { return liquidFormat(model, n); }, false);
+    renderLedgerTable(
+      host, rows, function (n) { return liquidFormat(model, n); }, false,
+      model.bulk ? { selected: model.selected || [] } : null
+    );
     if (model.bulk) {
-      host.insertAdjacentHTML("afterbegin", "<p class=\"meta\">Bulk select is on. Rows stay in the ledger.</p>");
+      const chosen = model.items.filter(function (i) {
+        return (model.selected || []).indexOf(i.id) >= 0;
+      });
+      const chosenSum = chosen.reduce(function (s, i) { return s + i.amount; }, 0);
+      host.insertAdjacentHTML(
+        "beforeend",
+        "<p class=\"meta\" id=\"liq-bulk-count\">" + chosen.length +
+        " selected · " + escapeHtml(liquidFormat(model, chosenSum)) +
+        " · rows stay in the ledger.</p>"
+      );
     }
     const sum = rows.reduce(function (s, i) { return s + i.amount; }, 0);
     $("liq-total").textContent = liquidFormat(model, sum);
+    $("liq-total-label").textContent = model.filter === "none"
+      ? "Total"
+      : "Visible total (" + model.filter + " only)";
     $("liq-store").textContent = model.items.length + " rows stored · currency " + model.currency;
     $("liq-diff").textContent = L.lastDiff || "No candidate yet.";
     $("liq-tests").innerHTML = L.lastTests
       ? L.lastTests.split("\n").map(function (line) {
         const cls = line.indexOf("PASS") === 0 ? "pass" : line.indexOf("FAIL") === 0 ? "fail" : "";
-        return "<span class=\"" + cls + "\">" + line + "</span>";
+        return "<span class=\"" + cls + "\">" + escapeHtml(line) + "</span>";
       }).join("\n")
       : "Invariant suite idle.";
     $("liq-undo").hidden = !L.undo;
@@ -832,17 +919,18 @@
     $("liq-blocked").hidden = L.lastOutcome !== "blocked";
     $("liq-fork-banner").hidden = L.role !== "fork";
     $("liq-comments").innerHTML = L.comments.map(function (c) {
-      return "<div class=\"comment\">" + c + "</div>";
+      return "<div class=\"comment\">" + escapeHtml(c) + "</div>";
     }).join("") || "<div class=\"meta\">No comments yet.</div>";
     $("invariants").innerHTML = INVARIANTS.map(function (inv) {
-      return "<li><span class=\"lock\">locked</span> <strong>" + inv.id + "</strong> — " + inv.text + "</li>";
+      return "<li><span class=\"lock\">locked</span> <strong>" + escapeHtml(inv.id) +
+        "</strong> — " + escapeHtml(inv.text) + "</li>";
     }).join("");
   }
 
   function runImprovement(text) {
     const L = state.liquid;
     if (L.role !== "frontend" && L.role !== "fork") {
-      L.lastDiff = "This role cannot reshape the frontend.";
+      L.lastDiff = "This role cannot change the front end.";
       renderLiquid();
       return;
     }
@@ -882,6 +970,18 @@
   }
 
   function bindLiquid() {
+    $("liq-rows").addEventListener("change", function (ev) {
+      const box = ev.target.closest && ev.target.closest("[data-bulk-id]");
+      if (!box) return;
+      const model = activeLiquidModel();
+      const id = Number(box.getAttribute("data-bulk-id"));
+      model.selected = model.selected || [];
+      if (box.checked && model.selected.indexOf(id) < 0) model.selected.push(id);
+      if (!box.checked) {
+        model.selected = model.selected.filter(function (x) { return x !== id; });
+      }
+      renderLiquid();
+    });
     document.querySelectorAll("[data-role]").forEach(function (btn) {
       btn.addEventListener("click", function () {
         const role = btn.getAttribute("data-role");
@@ -910,7 +1010,7 @@
       applyCandidate(target, L.undo.snap);
       L.undo = null;
       L.lastOutcome = null;
-      L.lastDiff = "Undo restored the previous live version.";
+      L.lastDiff = "Undone. Previous version back.";
       renderLiquid();
     });
     $("comment-add").addEventListener("click", function () {
@@ -929,6 +1029,7 @@
 
   function resetAll() {
     state.act0Wall = "";
+    state.act0Clicks = 0;
     state.smalltalk = freshSmalltalk();
     state.hyper = freshHyper();
     state.lisp = freshLispState();
@@ -937,7 +1038,7 @@
     state.lispImage = null;
     state.liquid = freshLiquid();
     $("st-source").value = state.smalltalk.methods.formatAmount;
-    $("st-status").textContent = "Click any highlighted object to inspect it.";
+    $("st-status").textContent = "Click something highlighted. Open it.";
     $("lisp-input").value = "(inspect)";
     $("improve-input").value = "";
     $("comment-input").value = "";

@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Schwiftyware — feel liquid software</title>
-  <meta name="description" content="An interactive, zero-build tour of liquid and malleable software: rigid apps, Smalltalk, HyperCard, Lisp, locked invariants, and Fabric.">
+  <meta name="description" content="One small ledger. Five ways to touch it. Feel why liquid software matters.">
   <link rel="stylesheet" href="css/styles.css">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><circle cx='8' cy='8' r='6' fill='%230c6b66'/></svg>">
 </head>
@@ -24,6 +24,7 @@
         <a href="#act2">HyperCard</a>
         <a href="#act3">Lisp</a>
         <a href="#act4">Liquid</a>
+        <a href="#alive">Alive now</a>
       </nav>
       <div class="header-actions">
         <button class="btn" type="button" id="reset-sandboxes">Reset sandboxes</button>
@@ -33,38 +34,26 @@
 
   <main id="main">
     <section class="hero wrap" id="top">
-      <p class="kicker">A hands-on field guide</p>
-      <h1>Software that yields when you touch it.</h1>
-      <p class="lede">
-        Schwiftyware is a small museum you can operate. Start with a rigid everyday widget,
-        then feel how Smalltalk, HyperCard, and Lisp let a person reshape a running system —
-        and how today’s agents, locked specs, and Fabric-style roles try to make that feeling
-        safe enough to share.
-      </p>
+      <p class="kicker">Touch the software</p>
+      <h1>What if the app just let you fix it?</h1>
+      <p class="lede">One pocket ledger follows you through this page. First it refuses you. Then, act by act, it starts to listen. Five minutes. Your hands learn faster than your eyes.</p>
       <div class="hero-actions">
-        <a class="btn btn-primary" href="#act0">Feel the pain first</a>
-        <a class="btn" href="#hub">Read the three sources</a>
+        <a class="btn btn-primary" href="#act0">Start with the pain</a>
+        <a class="btn" href="#hub">Who started this?</a>
       </div>
     </section>
 
     <section class="section wrap" id="hub">
       <div class="section-head">
-        <p class="kicker">Background &amp; knowledge hub</p>
-        <h2>Three sources, one question</h2>
-        <p class="lede">Who is allowed to change the software while it is running — and what must stay frozen so those changes can be trusted?</p>
+        <p class="kicker">Where this came from</p>
+        <h2>Three people, one itch</h2>
+        <p class="lede">Why can't I just change it? And if I can, what stops me breaking it?</p>
       </div>
       <div class="source-grid">
         <article class="source-card">
           <p class="meta">Patrick Collison · 31 Oct 2026</p>
           <h3>An improvements box</h3>
-          <p>
-            Collison described adding a freeform “improvements” field to his personal vibecoded apps,
-            hooked to an agent that implements whatever is submitted. The activation energy to sand a
-            rough edge drops sharply. He called the feel “liquid software?” and asked how it scales:
-            maintainability, collaboration, security, and reliability. The older visions he named are
-            Lisp and Lisp machines, Smalltalk, and HyperCard — systems a user could take hold of —
-            and the human-computer ambitions of J.C.R. Licklider and Douglas Engelbart.
-          </p>
+          <p>Collison put a text box in his own apps. Type what annoys you. An agent fixes it. One user made 150 changes in a few days. He called it liquid software, and asked the hard part out loud: does this scale, stay safe, stay sane? He also named the ghosts: Lisp machines, Smalltalk, HyperCard. We will touch all three.</p>
           <div class="links">
             <a href="https://x.com/patrickc/status/2116636967517798672">X post, 31 Oct 2026</a>
             <a href="https://patrickcollison.com/dispatches/liquid-software">Collison’s dispatch of the same note</a>
@@ -73,14 +62,7 @@
         <article class="source-card">
           <p class="meta">Georgios Konstantopoulos · 17 Dec 2026</p>
           <h3>Liquid code, solid specs</h3>
-          <p>
-            When agents make rewriting nearly free, a codebase need not stay static. Konstantopoulos
-            argues that software can live as a liquid layer of rewritten code inside a locked layer of
-            specs, invariants, and checks the agent cannot edit or game. Candidate rewrites can be
-            shadow-tested against the current version; database state still has to survive the rewrite.
-            Open source, in that picture, shifts from shared code toward shared specs, proofs, and
-            conformance suites.
-          </p>
+          <p>Georgios takes it further. If rewriting code costs almost nothing, code can stay liquid. Something else must freeze: the specs, the invariants, the checks the agent cannot touch. Test the new version in shadow. Keep the data alive across rewrites. Share the rules, not just the code.</p>
           <div class="links">
             <a href="https://x.com/gakonst/status/2133596759859327200">X thread, 17 Dec 2026</a>
             <a href="https://www.paradigm.xyz/writing/liquid-software">Paradigm essay: The Dawn of Liquid Software</a>
@@ -88,25 +70,30 @@
         </article>
         <article class="source-card">
           <p class="meta">Steve Krouse · Fabric</p>
-          <h3>Malleability inside the app</h3>
-          <p>
-            Fabric is a web-native, federated protocol for malleable software. The editor, comments,
-            forks, and pull requests are plugins inside the app itself. That gives a smooth ramp from
-            viewer to commenter to word editor to frontend editor to admin. A visitor can fork the
-            app onto their own infrastructure and keep running even if the original host disappears.
-          </p>
+          <h3>The editor lives inside</h3>
+          <p>Krouse built Fabric: edit the app where you use it. Comment, suggest, change words, change the front end, fork the whole thing onto your own server. No cliff between visitor and owner. Just steps.</p>
           <div class="links">
             <a href="https://fabric.stevekrouse.com/">fabric.stevekrouse.com</a>
           </div>
         </article>
       </div>
+    
+      <details class="depth">
+        <summary>Go deeper: why these three?</summary>
+        <div class="depth-body">
+          <p class="depth-principle">First principle: the cost of change decides who gets to change things.</p>
+          <p>When change is expensive, authors ration it. Queues, roadmaps, release trains. When change gets cheap, rationing looks absurd. Collison felt the cheapness. Georgios asked what must stay expensive to touch. Krouse built the stairs between strangers and owners. Three answers to one price drop.</p>
+          <p><strong>Try this:</strong> Ask of any app you used today: what would I fix in ten seconds, if it let me? That list is the market.</p>
+          <p class="sticky">Cheap change ends the queue.</p>
+        </div>
+      </details>
     </section>
 
     <section class="act wrap" id="act0">
       <p class="act-label">Act 0</p>
       <div class="section-head">
-        <h2>Feel the pain of rigid software</h2>
-        <p class="lede">A pocket ledger for one week of spending. Three ordinary annoyances are baked in: oldest-first order, yen formatting, and no filter or bulk action.</p>
+        <h2>It says no</h2>
+        <p class="lede">Your ledger. Wrong order, wrong currency, no filter. Small things. Try to fix one.</p>
       </div>
       <div class="sandbox sandbox-grid">
         <div class="widget" id="act0-widget">
@@ -127,42 +114,52 @@
           </div>
         </div>
         <div class="side-note">
-          <h3>Try to fix it</h3>
-          <p>Each button is a reasonable personal request. In most shipped software, the request leaves your hands and enters someone else’s queue.</p>
-          <p class="principle">Software is soft in name only when only the original author can reshape it.</p>
+          <h3>Go on. Click.</h3>
+          <p>Every request is reasonable. Every answer is a queue.</p>
+          <p class="principle">You own the problem. Someone else owns the fix.</p>
         </div>
       </div>
+    
+      <details class="depth">
+        <summary>Go deeper: what is rigidity, really?</summary>
+        <div class="depth-body">
+          <p class="depth-principle">First principle: rigidity is a queue between wanting and having.</p>
+          <p>The ledger is not badly built. It is finished, and you were not in the room when it finished. Every small mismatch between its author and your life becomes a ticket. Multiply by every app you own. That waiting is the tax rigid software charges daily, in small coins.</p>
+          <p><strong>Try this:</strong> Click the same fix four times. Watch the ETA slip. That slip is the sound of your request ageing.</p>
+          <p class="sticky">Rigid software makes you ask permission to fix your own problem.</p>
+        </div>
+      </details>
     </section>
 
     <section class="act wrap" id="act1">
       <p class="act-label">Act 1 · Smalltalk</p>
       <div class="section-head">
-        <h2>Live objects and an Inspector</h2>
-        <p class="lede">The same ledger is now made of objects you can open while it runs. Click a row, the total, or the widget chrome. Edit a method, press Accept, and the UI updates with no reload.</p>
+        <h2>Open it while it runs</h2>
+        <p class="lede">Same ledger. Now click any part of it. Change how it behaves. Press Accept. No reload, no ticket, no waiting.</p>
       </div>
       <div class="sandbox sandbox-grid">
         <div class="widget">
-          <div class="widget-bar inspectable" id="st-ledger-hit" data-inspect="ledger">
+          <div class="widget-bar inspectable" id="st-ledger-hit" data-inspect="ledger" tabindex="0" role="button" aria-label="Inspect Pocket Ledger">
             <h3 id="st-title">Pocket Ledger</h3>
             <span class="meta">click to inspect</span>
           </div>
           <div class="widget-body">
             <div id="st-rows"></div>
             <div class="total-row" id="st-total"></div>
-            <p class="notice">Highlighted pieces are live objects. The Inspector is the other half of using the app.</p>
+            <p class="notice">Everything highlighted is alive. Poke it.</p>
           </div>
         </div>
         <aside class="inspector" aria-label="Smalltalk-style Inspector">
           <div class="inspector-head">
             <strong id="st-obj-name">PocketLedger</strong>
-            <span>Inspector · state and live method code</span>
+            <span>Inspector: its guts, live</span>
           </div>
           <table class="slots" id="st-slots"></table>
           <div class="method-tabs" id="st-methods">
-            <button type="button" data-method="formatAmount">formatAmount:</button>
-            <button type="button" data-method="sortedItems">sortedItems</button>
-            <button type="button" data-method="visibleItems">visibleItems</button>
-            <button type="button" data-method="totalLabel">totalLabel</button>
+            <button type="button" data-method="formatAmount" aria-pressed="false">formatAmount:</button>
+            <button type="button" data-method="sortedItems" aria-pressed="false">sortedItems</button>
+            <button type="button" data-method="visibleItems" aria-pressed="false">visibleItems</button>
+            <button type="button" data-method="totalLabel" aria-pressed="false">totalLabel</button>
           </div>
           <label class="sr-only" for="st-source">Method source</label>
           <textarea id="st-source" spellcheck="false"></textarea>
@@ -176,14 +173,24 @@
           <div class="inspector-status" id="st-status" role="status">Click any highlighted object to inspect it.</div>
         </aside>
       </div>
-      <p class="principle">No wall between using an app and editing it.</p>
+      <p class="principle">Using and making, same room.</p>
+    
+      <details class="depth">
+        <summary>Go deeper: why did Smalltalk feel alive?</summary>
+        <div class="depth-body">
+          <p class="depth-principle">First principle: the program never stopped running, so there was nowhere to hide a wall.</p>
+          <p>Most software has two states: being built, and being used. Smalltalk refused the split. Objects stayed alive, inspectable, editable, mid-flight. Accept did not deploy anything. It just told the living thing to behave differently now. That is why a preset here only stages text: nothing is real until the object accepts it.</p>
+          <p><strong>Try this:</strong> Break a method on purpose, then Accept. It rolls back and tells you. Living systems need that mercy.</p>
+          <p class="sticky">In Smalltalk, using and making were the same room.</p>
+        </div>
+      </details>
     </section>
 
     <section class="act wrap" id="act2">
       <p class="act-label">Act 2 · HyperCard</p>
       <div class="section-head">
-        <h2>Stacks, cards, and a User Level slider</h2>
-        <p class="lede">HyperCard’s ramp was a slider: Browse, Typing, Authoring, Scripting. Raise it, change a card or a button script, then drop back to Browse and run what you wrote.</p>
+        <h2>A slider, not a cliff</h2>
+        <p class="lede">Browse. Typing. Authoring. Scripting. Slide up, change a card, slide back down, use what you made.</p>
       </div>
       <div class="sandbox">
         <div class="level-rail">
@@ -224,7 +231,7 @@
           <div>
             <div id="hc-scripting">
               <h3>Button script</h3>
-              <p class="meta">Select a button on the card, then edit its HyperTalk-style handler.</p>
+              <p class="meta">Pick a button. Rewrite what it does, in plain-ish English.</p>
               <label class="meta" for="hc-btn-label">Button label</label>
               <input class="word-input" id="hc-btn-label">
               <label class="sr-only" for="hc-script">HyperTalk script</label>
@@ -234,17 +241,27 @@
                 <button class="btn btn-primary" type="button" id="hc-save-script">Save script</button>
               </div>
             </div>
-            <p class="principle">A gentle ramp from consumer to creator.</p>
+            <p class="principle">Permission as stairs.</p>
           </div>
         </div>
       </div>
+    
+      <details class="depth">
+        <summary>Go deeper: the slider is the idea</summary>
+        <div class="depth-body">
+          <p class="depth-principle">First principle: permission works best as a ramp, not a cliff.</p>
+          <p>HyperCard assumed you might grow. Browse today, type tomorrow, author next week, script when ready. Same stack, same cards, no export, no new tool, no starting over. Most modern apps still sort people into users and developers, then wonder why users never cross.</p>
+          <p><strong>Try this:</strong> Stay in Browse and click everything. Then slide to Scripting, change one word in a button, slide back, click it. You just crossed without leaving.</p>
+          <p class="sticky">HyperCard put a staircase where others put a wall.</p>
+        </div>
+      </details>
     </section>
 
     <section class="act wrap" id="act3">
       <p class="act-label">Act 3 · Lisp / Lisp machines</p>
       <div class="section-head">
-        <h2>Code as data, and a live image</h2>
-        <p class="lede">The ledger’s rules are an inspectable S-expression. A real client-side evaluator can read that structure and rewrite the running system in place. Save an image, change the world, restore the image.</p>
+        <h2>The program is a list</h2>
+        <p class="lede">Here the ledger's rules sit in the open, as data. Read them. Rewrite them. Save the whole living image, wreck it, bring it back.</p>
       </div>
       <div class="sandbox lisp-layout">
         <div>
@@ -258,7 +275,7 @@
               <div class="total-row"><span>Total</span><span id="lisp-total"></span></div>
             </div>
           </div>
-          <h3>Running structure</h3>
+          <h3>Its insides, as a list</h3>
           <pre class="sexpr" id="lisp-sexpr"></pre>
         </div>
         <div>
@@ -280,49 +297,47 @@
           </div>
           <p class="meta" id="lisp-image-status"></p>
           <pre class="repl-log" id="lisp-log" aria-live="polite"></pre>
-          <p class="principle">When code and data share one shape, software can rewrite itself from the inside.</p>
+          <p class="principle">Same shape, so it can rebuild itself.</p>
         </div>
       </div>
+    
+      <details class="depth">
+        <summary>Go deeper: code, data, same shape</summary>
+        <div class="depth-body">
+          <p class="depth-principle">First principle: if code and data share one shape, a program can hold itself.</p>
+          <p>A Lisp list can be a shopping list or a running rule. The evaluator does not care. So the ledger can show you its rules as data, let you rewrite them as code, and save the whole living image, your own definitions included. No build, no restart, no ceremony. The system is its own source.</p>
+          <p><strong>Try this:</strong> Run (car (inspect)). You just took the program apart with the program. Then define a word, save the image, change things, restore.</p>
+          <p class="sticky">The program is a list, so a list can rebuild the program.</p>
+        </div>
+      </details>
     </section>
 
     <section class="act wrap" id="act4">
-      <p class="act-label">Act 4 · Why they faded, and what changes now</p>
+      <p class="act-label">Act 4 · Liquid, with a lock</p>
       <div class="section-head">
-        <h2>From Licklider and Engelbart to locked liquid software</h2>
-        <p class="lede">The old systems asked people to become programmers of their own tools. Most people would not, and the tools were hard to share, collaborate on, or trust.</p>
+        <h2>Freedom needs a frozen core</h2>
+        <p class="lede">The old systems were right, and they faded anyway. Now agents do the typing. The question moves: what must never change?</p>
       </div>
       <div class="fade-grid">
         <article>
-          <h3>Why the visions stayed niche</h3>
-          <p>
-            Licklider wanted people and computers in a tight partnership. Engelbart wanted tools that
-            augment intellect, including tools users could reshape. Smalltalk and Lisp machines made
-            the running system inspectable; HyperCard lowered the ramp. The skill floor stayed high,
-            images and stacks were awkward to share, and a live edit was hard to trust. Most software
-            hardened into products only the original author could change.
-          </p>
+          <h3>Why they faded</h3>
+          <p>Licklider dreamed of people and computers thinking together. Engelbart built tools to make minds stronger. Smalltalk, Lisp, HyperCard let you reshape the tool itself. But you had to become a programmer first. Sharing was awkward. Trust was thin. So software hardened. Only the author could change it. You got a ticket queue.</p>
         </article>
         <article>
-          <h3>What agents change</h3>
-          <p>
-            Collison’s improvements box lowers the activation energy: you say what should be different.
-            Konstantopoulos adds the missing solid world — specs, invariants, and shadow tests the
-            agent cannot edit — so a rewrite can be cheap without being reckless. Fabric adds the
-            collaborative ramp and the fork: viewer, commenter, word editor, frontend editor, and a
-            copy that can live on your own infrastructure.
-          </p>
+          <h3>What changed</h3>
+          <p>Agents removed the typing. Collison's box proves the feel. Georgios adds the lock: invariants the agent cannot edit. Fabric adds the stairs and the fork. Put them together and try to cheat below. The ledger fights back.</p>
         </article>
       </div>
 
       <div class="sandbox">
-        <h3>Improvements box, locked invariants, Fabric roles</h3>
-        <p class="meta">The ledger rows are the database. Rewrites may change the view. They may not quietly destroy state or fake the total.</p>
+        <h3>Ask. Then try to cheat.</h3>
+        <p class="meta">Change the view all you like. The rows and the total are not yours to fake.</p>
         <div class="role-rail" role="group" aria-label="Fabric-style role">
-          <button class="btn" type="button" data-role="viewer">Viewer</button>
-          <button class="btn" type="button" data-role="commenter">Commenter</button>
-          <button class="btn" type="button" data-role="words">Word Editor</button>
-          <button class="btn" type="button" data-role="frontend">Frontend Editor</button>
-          <button class="btn" type="button" data-role="fork">Fork</button>
+          <button class="btn" type="button" data-role="viewer" aria-pressed="false">Viewer</button>
+          <button class="btn" type="button" data-role="commenter" aria-pressed="false">Commenter</button>
+          <button class="btn" type="button" data-role="words" aria-pressed="false">Word Editor</button>
+          <button class="btn" type="button" data-role="frontend" aria-pressed="false">Frontend Editor</button>
+          <button class="btn" type="button" data-role="fork" aria-pressed="false">Fork</button>
         </div>
         <p class="notice" id="liq-role-note"></p>
         <div class="fork-banner" id="liq-fork-banner" hidden>
@@ -337,7 +352,7 @@
               </div>
               <div class="widget-body">
                 <div id="liq-rows"></div>
-                <div class="total-row"><span>Total</span><span id="liq-total"></span></div>
+                <div class="total-row"><span id="liq-total-label">Total</span><span id="liq-total"></span></div>
                 <div class="chip-row">
                   <label class="sr-only" for="liq-title-edit">Widget title</label>
                   <input class="word-input" id="liq-title-edit">
@@ -371,7 +386,7 @@
             </div>
           </div>
           <div>
-            <p class="lock">Locked invariant suite · agents cannot edit these checks</p>
+            <p class="lock">Locked checks. The agent cannot edit these.</p>
             <ul class="invariants" id="invariants"></ul>
             <h4>Candidate diff</h4>
             <pre class="diff" id="liq-diff"></pre>
@@ -380,12 +395,89 @@
           </div>
         </div>
       </div>
-      <p class="principle">Let the surface stay liquid. Keep the rules, the checks, and the stored state solid.</p>
+      <p class="principle">Liquid surface. Solid core.</p>
+    
+      <details class="depth">
+        <summary>Go deeper: what stays frozen?</summary>
+        <div class="depth-body">
+          <p class="depth-principle">First principle: freedom needs a frozen core, or freedom eats the data.</p>
+          <p>Let an agent rewrite anything and it will, eventually, rewrite the truth: totals that flatter, rows that vanish. Invariants are the few sentences that must stay true no matter who edits. Lock those where the agent cannot reach. Everything else can melt. That is the whole bargain, and the sneaky buttons below are its proof.</p>
+          <p><strong>Try this:</strong> Press both sneaky presets. Read which check caught each. Then ask for something kind. Same gate, open.</p>
+          <p class="sticky">Liquid needs a frozen core, or freedom eats the data.</p>
+        </div>
+      </details>
+    </section>
+
+    <section class="section wrap" id="alive">
+      <div class="section-head">
+        <p class="kicker">Not history. This month.</p>
+        <h2>Alive now: five places it is already happening</h2>
+        <p class="lede">Same pattern, five costumes. Ask of each: what melts, what stays frozen, who holds the pen?</p>
+      </div>
+      <div class="source-grid">
+        <article class="source-card">
+          <p class="meta">Shopify Shell · Labs, early · Dec 2026</p>
+          <h3>The shop rebuilds itself</h3>
+          <p>Agents build apps, pages and routines around one business, on its live store data. Changes land as drafts. You review, apply, or bin them.</p>
+          <p><strong>Melts:</strong> Products, Orders and Customers pages, custom apps, the storefront. <strong>Frozen:</strong> the store itself, checkout, payments. <strong>Pen:</strong> the merchant. Agents type.</p>
+          <div class="links">
+            <a href="https://shell.app/">shell.app</a>
+            <a href="https://www.shopify.com/news/introducing-shell">Shopify announcement, 21 Dec 2026</a>
+          </div>
+        </article>
+        <article class="source-card">
+          <p class="meta">Notion Custom Blocks · beta · Dec 2026</p>
+          <h3>Blocks that run code</h3>
+          <p>A block, a database view, or a whole page, powered by code on live workspace data. Describe it to Notion AI, hand it to a coding agent, or write it with the ntn tool. Business and Enterprise plans, Workers on.</p>
+          <p><strong>Melts:</strong> the interface. Dashboards, org charts, habit trackers. <strong>Frozen:</strong> permissions. Viewers see only what they already could. Blocks run sandboxed. <strong>Pen:</strong> anyone trusted to build in the workspace.</p>
+          <div class="links">
+            <a href="https://www.notion.com/help/custom-blocks">Notion help: custom blocks (beta)</a>
+          </div>
+        </article>
+        <article class="source-card">
+          <p class="meta">Superlogical Rex · custom blocks experimental, v1.1</p>
+          <h3>The terminal is just one block</h3>
+          <p>Rex is a terminal multiplexer built from blocks. Now a block can be your own app, written in Lua with rex.block_type and rex.tui. Edit the file, reload, your blocks stay. Docs still catching up.</p>
+          <p><strong>Melts:</strong> what a pane can be. File viewers, data views, tools with no terminal inside. <strong>Frozen:</strong> sessions, windows, the block protocol. <strong>Pen:</strong> you, or your agent, in Lua.</p>
+          <div class="links">
+            <a href="https://www.superlogical.com/rex/changelog">Rex changelog: custom blocks in Lua</a>
+          </div>
+        </article>
+        <article class="source-card">
+          <p class="meta">tldraw office · server early preview</p>
+          <h3>The whiteboard rewrites itself</h3>
+          <p>A shared canvas for a team and its agents, hosted on your own network. Agents write scripts inside the file. A board becomes a presentation, a kanban, a dashboard, a signable PDF.</p>
+          <p><strong>Melts:</strong> what the app does, file by file. <strong>Frozen:</strong> your files, your server, who gets in. Scripts ask before they run. <strong>Pen:</strong> the team and its agents, together.</p>
+          <div class="links">
+            <a href="https://office.tldraw.com/">office.tldraw.com</a>
+            <a href="https://tldraw.dev/blog/tldraw-office">tldraw office announcement</a>
+          </div>
+        </article>
+        <article class="source-card">
+          <p class="meta">Vercel Board · experimental · Nov 2026</p>
+          <h3>The solid ledger for liquid workers</h3>
+          <p>Not a melting interface. The opposite. A headless board where agent fleets claim tasks, hold leases, respect dependencies, and leave a record. Syncs with Slack, GitHub, Linear. Any harness can join.</p>
+          <p><strong>Melts:</strong> who does the work, and how fast it is rewritten. <strong>Frozen:</strong> the record of who claimed what, and what finished. <strong>Pen:</strong> agents write. Humans audit.</p>
+          <div class="links">
+            <a href="https://vercel.com/blog/introducing-vercel-board">Introducing Vercel Board</a>
+          </div>
+        </article>
+      </div>
+
+      <details class="depth">
+        <summary>Go deeper: read any product in ten seconds</summary>
+        <div class="depth-body">
+          <p class="depth-principle">First principle: every liquid product is a frozen core with a melting edge. Find the seam.</p>
+          <p>Shell melts the shop's pages, never its payments. Notion melts the block, never your permissions. Rex melts the pane, never the session. tldraw melts the file's behaviour, never who owns the file. Board barely melts at all, on purpose: when workers are liquid, the record must be solid. The seam is the design. Where a company draws it tells you what it fears losing.</p>
+          <p><strong>Try this:</strong> Pick an app you use daily. Name its frozen core in five words. Everything outside those five words is negotiable now.</p>
+          <p class="sticky">Find the seam: frozen core, melting edge.</p>
+        </div>
+      </details>
     </section>
   </main>
 
   <footer class="site-footer wrap">
-    <p>Schwiftyware is a static learning site. Open <code>index.html</code> locally or host the repository root.</p>
+    <p>Built plain: one page, no build step. Short writing, on purpose.</p>
     <ul>
       <li><a href="https://x.com/patrickc/status/2116636967517798672">Patrick Collison on liquid software</a> · 31 Oct 2026</li>
       <li><a href="https://x.com/gakonst/status/2133596759859327200">gakonst thread</a> · <a href="https://www.paradigm.xyz/writing/liquid-software">Paradigm essay</a> · 17 Dec 2026</li>
