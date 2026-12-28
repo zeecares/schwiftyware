@@ -94,8 +94,11 @@
     if (isString(x)) return JSON.stringify(x.value);
     if (isSymbol(x)) return x.value;
     if (typeof x === "function") return "#<procedure>";
+    if (x.type === "lambda") return "#<procedure (" + x.params.join(" ") + ")>";
     if (Array.isArray(x)) return "(" + x.map(printValue).join(" ") + ")";
-    if (typeof x === "object") return JSON.stringify(x);
+    if (typeof x === "object") {
+      try { return JSON.stringify(x); } catch (e) { return "#<object>"; }
+    }
     return String(x);
   }
 
@@ -228,20 +231,63 @@
       globalEnv.vars[name] = primitives[name];
     });
 
+    const primitiveNames = Object.create(null);
+    Object.keys(primitives).forEach(function (k) { primitiveNames[k] = true; });
+
+    function cloneValue(v, seen) {
+      if (v === null || typeof v !== "object") return v;
+      if (seen.has(v)) return seen.get(v);
+      if (Array.isArray(v)) {
+        const arr = [];
+        seen.set(v, arr);
+        v.forEach(function (x) { arr.push(cloneValue(x, seen)); });
+        return arr;
+      }
+      if (v.type === "lambda") {
+        const lam = { type: "lambda", params: v.params.slice(), body: null, env: null };
+        seen.set(v, lam);
+        lam.body = cloneValue(v.body, seen);
+        lam.env = cloneEnv(v.env, seen);
+        return lam;
+      }
+      const out = {};
+      seen.set(v, out);
+      Object.keys(v).forEach(function (k) { out[k] = cloneValue(v[k], seen); });
+      return out;
+    }
+
+    function cloneEnv(env, seen) {
+      if (!env) return null;
+      if (seen.has(env)) return seen.get(env);
+      const copy = createEnv(null);
+      seen.set(env, copy);
+      copy.parent = env.parent ? cloneEnv(env.parent, seen) : null;
+      Object.keys(env.vars).forEach(function (k) {
+        if (primitiveNames[k] && typeof env.vars[k] === "function") {
+          copy.vars[k] = env.vars[k];
+        } else {
+          copy.vars[k] = cloneValue(env.vars[k], seen);
+        }
+      });
+      return copy;
+    }
+
     function snapshotEnv(env) {
       const out = {};
+      const seen = new Map();
       Object.keys(env.vars).forEach(function (k) {
-        if (typeof env.vars[k] !== "function") out[k] = env.vars[k];
+        if (!primitiveNames[k]) out[k] = cloneValue(env.vars[k], seen);
       });
       return out;
     }
 
     function restoreEnv(env, snap) {
       Object.keys(env.vars).forEach(function (k) {
-        if (typeof env.vars[k] !== "function") delete env.vars[k];
+        if (!primitiveNames[k]) delete env.vars[k];
       });
+      const seen = new Map();
       Object.keys(snap || {}).forEach(function (k) {
-        env.vars[k] = snap[k];
+        env.vars[k] = cloneValue(snap[k], seen);
       });
     }
 
@@ -357,10 +403,12 @@
     };
   }
 
-  global.SchwiftyLisp = {
+  const api = {
     tokenize: tokenize,
     parse: parse,
     printValue: printValue,
     createRuntime: makeRuntime
   };
-})(window);
+  if (global) global.SchwiftyLisp = api;
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+})(typeof window !== "undefined" ? window : null);

@@ -20,6 +20,21 @@
     return (end === -1 ? rest : rest.slice(0, end)).trim();
   }
 
+  function stripComment(line) {
+    let quote = null;
+    for (let i = 0; i < line.length; i += 1) {
+      const c = line[i];
+      if (quote) {
+        if (c === quote) quote = null;
+      } else if (c === '"' || c === "'") {
+        quote = c;
+      } else if (c === "-" && line[i + 1] === "-" && (i === 0 || /\s/.test(line[i - 1]))) {
+        return line.slice(0, i).trim();
+      }
+    }
+    return line.trim();
+  }
+
   function runHandler(script, message, api) {
     const body = extractHandler(script, message);
     if (body == null) {
@@ -28,7 +43,7 @@
     }
     const lines = body.split(/\n/).map(function (l) { return l.trim(); }).filter(Boolean);
     for (let i = 0; i < lines.length; i += 1) {
-      const line = lines[i].replace(/\s+--.*$/, "");
+      const line = stripComment(lines[i]);
       if (!line || /^--/.test(line)) continue;
       if (/^go\s+next\s+card$/i.test(line)) {
         api.goNext();
@@ -56,14 +71,14 @@
         api.answer(unquote(m[1]));
         continue;
       }
-      m = line.match(/^put\s+(.+)\s+into\s+field\s+(.+)$/i);
-      if (m) {
-        api.putField(unquote(m[2]), unquote(m[1]));
-        continue;
-      }
       m = line.match(/^put\s+field\s+(.+)\s+into\s+field\s+(.+)$/i);
       if (m) {
         api.putField(unquote(m[2]), api.getField(unquote(m[1])));
+        continue;
+      }
+      m = line.match(/^put\s+(.+)\s+into\s+field\s+(.+)$/i);
+      if (m) {
+        api.putField(unquote(m[2]), unquote(m[1]));
         continue;
       }
       if (/^beep$/i.test(line)) {
@@ -75,8 +90,11 @@
     }
   }
 
-  global.SchwiftyHyperTalk = {
+  const api = {
     extractHandler: extractHandler,
-    runHandler: runHandler
+    runHandler: runHandler,
+    stripComment: stripComment
   };
-})(window);
+  if (global) global.SchwiftyHyperTalk = api;
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+})(typeof window !== "undefined" ? window : null);
