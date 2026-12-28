@@ -4,6 +4,10 @@ An interactive, zero-build-step field guide to **liquid / malleable software**. 
 
 The site starts from the pain of rigid apps, then lets you operate Smalltalk-style live objects, a HyperCard user-level ramp, a tiny Lisp image, and a liquid-software sandbox gated by locked invariants and Fabric-style roles.
 
+**Thinking:** [`THINKING.md`](THINKING.md) — questions and first
+principles only, no conclusions. Medium, Shannon, behavior diffs,
+rules, proof, ownership, multiplayer, children. We grow it together.
+
 ## Sources
 
 - Patrick Collison, 31 Oct 2026 — [X post](https://x.com/patrickc/status/2116636967517798672) on an “improvements” box, the feel of liquid software, and Lisp / Smalltalk / HyperCard / Licklider & Engelbart. Same note: [dispatch](https://patrickcollison.com/dispatches/liquid-software).
