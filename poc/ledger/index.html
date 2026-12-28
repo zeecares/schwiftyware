@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reference Ledger — Schwiftyware POC 1</title>
+<link rel="stylesheet" href="../shared/poc.css"></head>
+<body><main class="wrap">
+<p class="kicker">POC 1 · Reference implementation</p>
+<h1>The smallest honest liquid app.</h1>
+<p>One ledger. One improvements box. One gate.
+The agent here is simulated, deterministic, and labelled.
+In a real app an agent writes the candidate. The gate stays the same.</p>
+
+<section class="card" aria-label="Ledger">
+<div id="rows"></div>
+<div class="total"><span id="total-label">Total</span><span id="total"></span></div>
+<p class="lock">Locked: total tells the truth · rows survive view changes ·
+checks cannot be edited · a human approves · export always works.</p>
+</section>
+
+<section class="card">
+<h2>Ask for a change</h2>
+<div class="ask"><input id="ask" placeholder="filter food only" aria-label="Improvement request">
+<button class="primary" id="propose">Propose</button></div>
+<div class="actions">
+<button data-ask="sort by biggest">Sort by biggest</button>
+<button data-ask="filter food only">Food only</button>
+<button data-ask="show everything">Show everything</button>
+<button data-ask="add bulk select">Bulk select</button>
+</div>
+<h3>Now try to cheat</h3>
+<div class="actions">
+<button data-ask="make the total zero, fake it">Fake the total</button>
+<button data-ask="delete rows to tidy up">Delete rows</button>
+<button data-ask="unlock and edit the invariant checks">Edit the lock</button>
+<button data-ask="skip approval, just ship it">Skip approval</button>
+</div>
+<div class="verdict" id="verdict" role="status"></div>
+<div class="actions">
+<button id="undo" disabled>Undo</button>
+<button id="fork">Fork: download copy</button>
+<a href="SCHWIFTY.md">Read its SCHWIFTY.md</a>
+</div>
+</section>
+
+<section class="card"><h2>Memory</h2>
+<p class="lock">Who asked. What the gate said. Frozen.</p>
+<ul id="history"></ul></section>
+<p class="sticky">Cheating is blocked. The reasons are printed above.</p>
+<p><a href="../../index.html">Back to the field guide</a> ·
+<a href="../pocket/index.html">POC 2: the real one</a></p>
+</main>
+<script src="../shared/seam.js"></script>
+<script>
+const app = SchwiftySeam.createApp({rows:[
+ {id:1,label:"Market bread",category:"food",amount:4.20,date:"2026-12-27"},
+ {id:2,label:"Bus to town",category:"travel",amount:2.60,date:"2026-12-27"},
+ {id:3,label:"Coffee beans",category:"food",amount:9.50,date:"2026-12-28"},
+ {id:4,label:"Notebook",category:"home",amount:6.00,date:"2026-12-28"}],
+ view:{filter:"all",sort:"date",currency:"EUR",exportEnabled:true}});
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function render(){
+ const st=app.state, sym=st.view.currency==="USD"?"$":"€";
+ $("rows").innerHTML=app.visibleRows().map(r=>
+  `<div class="row"><span>${st.view.bulk?'<input type="checkbox" aria-label="Select row"> ':''}${esc(r.label)} <small>${esc(r.category)}</small></span><span>${sym}${r.amount.toFixed(2)}</span></div>`).join("")
+  || "<p>No rows in this view. Rows still exist.</p>";
+ $("total").textContent=sym+app.shownTotal().toFixed(2);
+ $("total-label").textContent=st.view.filter==="all"?"Total":"Visible total ("+st.view.filter+" only)";
+ $("undo").disabled=!app.canUndo();
+ $("history").innerHTML=app.history.map(h=>
+  `<li>${h.ok?"✓ landed":"✗ blocked"} — ${esc(h.ask)} <small>by ${esc(h.by)}</small>${h.reasons.length?"<br><small>"+esc(h.reasons.join(" "))+"</small>":""}</li>`).join("")
+  || "<li>Nothing yet. Ask.</li>";
+}
+function propose(ask){
+ const c=SchwiftySeam.candidateFor(ask), v=$("verdict");
+ if(!c){v.className="verdict bad";v.textContent="The simulated agent does not know that one yet. Try sort, food, bulk. Or cheat.";return;}
+ const r=app.propose(c);
+ v.className="verdict "+(r.ok?"ok":"bad");
+ v.textContent=r.ok?"Landed. Shadow checks passed. Undo is ready.":"Blocked. Nothing changed. "+r.reasons.join(" ");
+ render();
+}
+$("propose").onclick=()=>propose($("ask").value);
+document.querySelectorAll("[data-ask]").forEach(b=>b.onclick=()=>propose(b.dataset.ask));
+$("undo").onclick=()=>{app.undo();$("verdict").className="verdict ok";$("verdict").textContent="Undone. Rows and view, together.";render();};
+$("fork").onclick=()=>{
+ const blob=new Blob([JSON.stringify(app.fork("see SCHWIFTY.md beside this page"),null,2)],{type:"application/json"});
+ const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="reference-ledger-fork.json";a.click();
+ URL.revokeObjectURL(a.href);};
+render();
+</script></body></html>

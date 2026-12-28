@@ -18,6 +18,43 @@ Alive now, five current examples on the page (checked 28 Dec 2026):
 - [tldraw office](https://office.tldraw.com/) — server early preview. Shared whiteboard for teams and agents; scripts inside files change what the app does. [Announcement](https://tldraw.dev/blog/tldraw-office).
 - [Vercel Board](https://vercel.com/blog/introducing-vercel-board) — experimental. A headless board where agent fleets claim tasks and leave a solid record.
 
+
+## The standard and the POCs (v0.1)
+
+An app may rewrite itself for you, but only inside rules it can never
+rewrite. Every rewrite passes those rules in shadow before it lands.
+You can undo it. You can take a full copy and leave.
+
+- **Spec:** `spec/SCHWIFTY-SPEC.md`, one page. This repo's own
+  declaration: `SCHWIFTY.md`.
+- **POC 1, reference ledger:** `poc/ledger/index.html`. Ask for a change,
+  then try to cheat: fake total, delete rows, edit a frozen rule, skip
+  approval. All four are blocked, with reasons.
+- **POC 2, Pocket Ledger:** `poc/pocket/index.html`. Your real expenses,
+  stored only in your browser. Export JSON or CSV. Import it back.
+- **POC 3, checker:** `node tools/schwifty-check.mjs poc/ledger poc/pocket .`
+  Checks a declaration and tries the four cheats. This fixture must fail:
+  `node tools/schwifty-check.mjs test/fixtures/sneaky`
+
+### Dogfood in five minutes
+
+1. Open Pocket Ledger on your phone. Add three real rows from today.
+2. Ask: "filter food only". Then "sort by biggest". Undo once.
+3. Press "Try cheating". Read why it was blocked. Your rows survived.
+4. Export the JSON. Import it back.
+5. Run the checker. Break a copy of `SCHWIFTY.md`. Watch it fail.
+
+The agent in both POCs is simulated and labelled. The gate is real.
+
+### Review on a phone, no terminal
+
+GitHub Actions runs the evidence in the cloud on every PR:
+**Verify Schwiftyware** (`.github/workflows/verify.yml`) runs the tests,
+grades the repo and both POCs, and fails if the sneaky fixture ever
+passes. Read the job summary in the GitHub app, then follow
+[`docs/REVIEW-ON-PHONE.md`](docs/REVIEW-ON-PHONE.md): evidence first,
+diff by risk, dogfood after merge.
+
 ## Tests
 
 The interpreters have dependency-free Node tests (Node 18+):
@@ -26,11 +63,13 @@ The interpreters have dependency-free Node tests (Node 18+):
 node --test "test/*.test.js"
 ```
 
-They cover the HyperTalk field-copy and comment rules, and the Lisp evaluator:
+They cover the seam gate (kind lands, four sneaky blocked, undo, fork),
+the checker (POCs pass at level 3, sneaky fixture fails), the HyperTalk
+field-copy and comment rules, and the Lisp evaluator:
 `(inspect)` returning real list structure, lambda printing, and image
 save/restore keeping user-defined procedures.
 
-Tested: interpreter unit tests; every act driven in a DOM (rigid wall,
+Tested: unit tests above; checker on repo and both POCs; every act driven in a DOM (rigid wall,
 Smalltalk preset/Accept/rollback, HyperCard levels, Lisp image, liquid
 invariants including blocked sneaky rewrites, bulk select, comment escaping).
 Not tested: real-device rendering and touch; the mobile header is one slim

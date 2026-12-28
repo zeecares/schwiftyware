@@ -25,6 +25,7 @@
         <a href="#act3">Lisp</a>
         <a href="#act4">Liquid</a>
         <a href="#alive">Alive now</a>
+        <a href="#standard">Standard</a>
       </nav>
       <div class="header-actions">
         <button class="btn" type="button" id="reset-sandboxes">Reset sandboxes</button>
@@ -471,6 +472,53 @@
           <p>Shell melts the shop's pages, never its payments. Notion melts the block, never your permissions. Rex melts the pane, never the session. tldraw melts the file's behaviour, never who owns the file. Board barely melts at all, on purpose: when workers are liquid, the record must be solid. The seam is the design. Where a company draws it tells you what it fears losing.</p>
           <p><strong>Try this:</strong> Pick an app you use daily. Name its frozen core in five words. Everything outside those five words is negotiable now.</p>
           <p class="sticky">Find the seam: frozen core, melting edge.</p>
+        </div>
+      </details>
+    </section>
+
+    <section class="section wrap" id="standard">
+      <div class="section-head">
+        <p class="kicker">The rules</p>
+        <h2>The Schwiftyware Pattern, v0.1</h2>
+        <p class="lede">An app may rewrite itself for you, but only inside rules it can
+        never rewrite. Each change passes those rules in shadow before it lands.
+        You can undo it. You can take a full copy and leave.</p>
+      </div>
+      <div class="source-grid">
+        <article class="source-card">
+          <p class="meta">The standard</p>
+          <h3>One page of rules</h3>
+          <p>What must stay true. What may change. Who approves. The shadow test.
+          Undo. Export. Written down in one file, checked by machine.</p>
+          <div class="links"><a href="spec/SCHWIFTY-SPEC.md">Read the spec</a>
+          <a href="SCHWIFTY.md">This site, declared</a></div>
+        </article>
+        <article class="source-card">
+          <p class="meta">POC 1 · Reference</p>
+          <h3>A ledger that says no</h3>
+          <p>Ask for a change. Then try to cheat: fake the total, delete rows,
+          edit a frozen rule, skip approval. All four are blocked.</p>
+          <div class="links"><a href="poc/ledger/index.html">Try the reference ledger</a></div>
+        </article>
+        <article class="source-card">
+          <p class="meta">POC 2 · Dogfood · POC 3 · Checker</p>
+          <h3>Your rows, and a checker</h3>
+          <p>Pocket Ledger keeps your expenses in your browser. Reshape it by asking.
+          The checker tests any app that claims to follow the spec.</p>
+          <div class="links"><a href="poc/pocket/index.html">Use Pocket Ledger</a>
+          <a href="tools/schwifty-check.mjs">schwifty-check, the CLI</a></div>
+        </article>
+      </div>
+      <details class="depth">
+        <summary>Go deeper: why write this down?</summary>
+        <div class="depth-body">
+          <p class="depth-principle">First principle: a rule nobody can check is a promise, not a rule.</p>
+          <p>Shell, Notion, Rex, tldraw, Board each draw the line between frozen
+          and changeable in a different place. The spec makes each app write
+          that line down, so you can compare them and a checker can test them.</p>
+          <p><strong>Try this:</strong> Run the checker on the sneaky fixture in the repo.
+          Read why it fails.</p>
+          <p class="sticky">If a rule cannot be checked, it is not a rule.</p>
         </div>
       </details>
     </section>

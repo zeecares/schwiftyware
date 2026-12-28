@@ -1,0 +1,111 @@
+name: Verify Schwiftyware
+
+# Verification a phone reviewer can read: no local terminal needed.
+# Green here means the claims below were checked in the cloud, on this code.
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+      - "feat/**"
+      - "fix/**"
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Claims, tests, and the sneaky fixture
+    runs-on: ubuntu-latest
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Claim 1 - the test suite passes
+        id: tests
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          node --test "test/*.test.js" 2>&1 | tee /tmp/tests.log
+
+      - name: Claim 2 - repo and both POCs pass the checker at level 3
+        id: checker
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          node tools/schwifty-check.mjs poc/ledger poc/pocket . 2>&1 | tee /tmp/checker.log
+
+      - name: Claim 3 - the sneaky fixture fails, with plain reasons
+        id: sneaky
+        continue-on-error: true
+        run: |
+          set +e
+          node tools/schwifty-check.mjs test/fixtures/sneaky > /tmp/sneaky.log 2>&1
+          code=$?
+          cat /tmp/sneaky.log
+          if [ "$code" -eq 0 ]; then
+            echo "Sneaky fixture PASSED. The checker has no teeth."
+            exit 1
+          fi
+          echo "Sneaky fixture failed as required (exit $code)."
+
+      - name: Write the phone-readable summary
+        if: always()
+        env:
+          TESTS: ${{ steps.tests.outcome }}
+          CHECKER: ${{ steps.checker.outcome }}
+          SNEAKY: ${{ steps.sneaky.outcome }}
+        run: |
+          mark() { if [ "$1" = "success" ]; then echo "✅"; else echo "❌"; fi; }
+          {
+            echo "# Schwiftyware verification"
+            echo
+            echo "Checked in the cloud, on this exact code. No terminal needed."
+            echo
+            echo "## Claims checklist"
+            echo
+            echo "- $(mark "$TESTS") Test suite passes (\`node --test\`)"
+            echo "- $(mark "$CHECKER") Checker passes repo + both POCs at level 3"
+            echo "- $(mark "$SNEAKY") Sneaky fixture fails (fake total, delete rows, edit invariant, skip approval)"
+            echo
+            echo "Green on all three means: the gate held, and the checker can still say no."
+            echo
+            echo "## Checker output"
+            echo
+            echo '```'
+            cat /tmp/checker.log 2>/dev/null || echo "(no output)"
+            echo '```'
+            echo
+            echo "## Sneaky fixture output (must fail)"
+            echo
+            echo '```'
+            cat /tmp/sneaky.log 2>/dev/null || echo "(no output)"
+            echo '```'
+            echo
+            echo "## Test tail"
+            echo
+            echo '```'
+            tail -n 15 /tmp/tests.log 2>/dev/null || echo "(no output)"
+            echo '```'
+            echo
+            echo "Next, on your phone: Files changed, in risk order - checker, gate, spec, copy."
+            echo "Guide: docs/REVIEW-ON-PHONE.md"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Fail the run if any claim failed
+        if: always()
+        env:
+          TESTS: ${{ steps.tests.outcome }}
+          CHECKER: ${{ steps.checker.outcome }}
+          SNEAKY: ${{ steps.sneaky.outcome }}
+        run: |
+          if [ "$TESTS" != "success" ] || [ "$CHECKER" != "success" ] || [ "$SNEAKY" != "success" ]; then
+            echo "A claim failed. Read the summary above. Do not merge on hope."
+            exit 1
+          fi
+          echo "All claims held."
