@@ -45,14 +45,14 @@ export function checkDeclaration(d) {
     if ((pen[role] || []).includes("approve")) fail.push(`pen.${role} must not approve`);
   // 4 The gate
   const gate = d.gate || {};
-  if (gate.shadow !== true) fail.push("gate.shadow must be true. Test the lie before it touches the truth.");
+  if (gate.shadow !== true) fail.push("gate.shadow must be true: test each change before it lands");
   if (gate.onFail !== "explain") fail.push('gate.onFail must be "explain"');
   for (const [name] of SNEAKY)
     if (!(gate.sneakyTests || []).includes(name)) fail.push(`gate.sneakyTests must include ${name}`);
   // 5 Memory, 6 Exit
   if (!d.memory?.versions || !d.memory?.undo || !d.memory?.record) fail.push("memory needs versions, undo, and a named record");
   if (!d.exit?.fork || !d.exit?.includesData || !(d.exit?.export || []).length)
-    fail.push("exit needs fork, includesData, and an export format. No fork, no trust.");
+    fail.push("exit needs fork, includesData, and an export format");
 
   // Behaviour: run the reference gate. Sneaky must fail, kind must pass.
   let gateHeld = false;
@@ -97,6 +97,6 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     for (const f of r.fail) console.log(`  ✗ ${f}`);
     allOk = allOk && r.ok;
   }
-  console.log(allOk ? "The gate held." : "Not Schwiftyware yet. Fix the seam.");
+  console.log(allOk ? "All checks passed." : "Failed. Fix the items above.");
   process.exit(allOk ? 0 : 1);
 }

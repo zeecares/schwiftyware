@@ -1,21 +1,23 @@
 # Schwiftyware, declared
 
-This repo teaches the pattern. It also follows it.
+This site follows its own spec (`spec/SCHWIFTY-SPEC.md`).
 
-Frozen: the total tells the truth. Rows survive view changes.
-The checks cannot be edited by a rewrite. A human approves.
-Export always works.
+Frozen: the total equals the visible rows. A view change never deletes
+a row. A rewrite cannot edit these rules. A human approves every change.
+Export always works, data included.
 
-Melts: sort, filters, currency label, bulk select, words, layout.
+May change: sort order, filters, currency label, bulk select, layout, words.
 
-Pen: viewer, commenter, suggester, editor, owner. Owner approves and forks.
+Who: viewer, commenter, suggester, editor, owner. The owner approves
+and forks. The agent never approves its own change.
 
-Gate: shadow first. Fail means nothing changes, and we say why.
+Gate: test in shadow first. If a check fails, nothing changes and the
+page says why.
 
 Memory: every version kept. Undo restores rows and view together.
-The record of asks and verdicts is frozen.
+The record of who asked and what the gate said cannot be edited.
 
-Exit: fork carries declaration, data, and history. No fork, no trust.
+Exit: export carries the declaration, the data, and the history.
 
 ```schwifty
 {

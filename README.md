@@ -21,29 +21,30 @@ Alive now, five current examples on the page (checked 28 Dec 2026):
 
 ## The standard and the POCs (v0.1)
 
-Anyone can say liquid. Schwiftyware means the gate held.
+An app may rewrite itself for you, but only inside rules it can never
+rewrite. Every rewrite passes those rules in shadow before it lands.
+You can undo it. You can take a full copy and leave.
 
-- **Spec:** `spec/SCHWIFTY-SPEC.md`. Six parts: frozen core, melting edge,
-  the pen, the gate, the memory, the exit. Levels: 1 declared, 2 gated,
-  3 forkable. Claim only what you prove.
-- **This repo, declared:** `SCHWIFTY.md`.
-- **POC 1, reference ledger:** `poc/ledger/index.html`. Ask kindly, then cheat.
-  Fake total, delete rows, edit the lock, skip approval: all blocked, plainly.
-- **POC 2, Pocket Ledger:** `poc/pocket/index.html`. A real expense ledger.
-  Data stays in your browser. Export JSON or CSV any time. Import a fork back.
+- **Spec:** `spec/SCHWIFTY-SPEC.md`, one page. This repo's own
+  declaration: `SCHWIFTY.md`.
+- **POC 1, reference ledger:** `poc/ledger/index.html`. Ask for a change,
+  then try to cheat: fake total, delete rows, edit a frozen rule, skip
+  approval. All four are blocked, with reasons.
+- **POC 2, Pocket Ledger:** `poc/pocket/index.html`. Your real expenses,
+  stored only in your browser. Export JSON or CSV. Import it back.
 - **POC 3, checker:** `node tools/schwifty-check.mjs poc/ledger poc/pocket .`
-  Grades a declaration and runs sneaky tests against the reference gate.
-  Try the fixture that must fail: `node tools/schwifty-check.mjs test/fixtures/sneaky`
+  Checks a declaration and tries the four cheats. This fixture must fail:
+  `node tools/schwifty-check.mjs test/fixtures/sneaky`
 
 ### Dogfood in five minutes
 
 1. Open Pocket Ledger on your phone. Add three real rows from today.
 2. Ask: "filter food only". Then "sort by biggest". Undo once.
 3. Press "Try cheating". Read why it was blocked. Your rows survived.
-4. Export the JSON fork. Import it back. That is the exit, working.
-5. Run the checker. Then break a copy of `SCHWIFTY.md` and watch it fail.
+4. Export the JSON. Import it back.
+5. Run the checker. Break a copy of `SCHWIFTY.md`. Watch it fail.
 
-The agent in both POCs is simulated and labelled. The gate is the real part.
+The agent in both POCs is simulated and labelled. The gate is real.
 
 ### Review on a phone, no terminal
 

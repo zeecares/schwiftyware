@@ -14,7 +14,7 @@ test("sneaky fixture fails with plain reasons", () => {
   const r = checkPath("test/fixtures/sneaky");
   assert.equal(r.ok, false);
   assert.ok(r.fail.some((f) => /gate\.shadow/.test(f)));
-  assert.ok(r.fail.some((f) => /No fork, no trust/.test(f)));
+  assert.ok(r.fail.some((f) => /exit needs fork/.test(f)));
 });
 test("claiming more than you prove grades down to fail", () => {
   const d = parseDeclaration(readFileSync("poc/ledger/SCHWIFTY.md", "utf8"));
