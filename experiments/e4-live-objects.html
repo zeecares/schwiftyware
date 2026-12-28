@@ -1,0 +1,25 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Live objects with receipts · Schwiftyware experiments</title><link rel="stylesheet" href="exp.css"></head><body><header><a href="index.html">Schwifty experiments</a><nav><a href="e1-point-say.html">Point</a><a href="e2-definitions.html">Definitions</a><a href="e3-rules-cells.html">Rules</a><a href="e4-live-objects.html">Objects</a><a href="e5-intent-cache.html">Regenerate</a><a href="e6-liquid-meets.html">Negotiate</a></nav></header><main>
+<p class="muted">E4 · Question: can you patch the running thing, safely?</p><h1>Live objects, with receipts.</h1>
+<p class="lede">Tap an object to inspect it while it runs. Patch its behavior. Journal keeps every step.</p>
+<div class="try"><strong>60 seconds:</strong><ol><li>Tap Plant. Water it.</li><li>Patch: water gives +3 instead of +1.</li><li>Water again. Undo the patch.</li><li>Try patch “health can go below zero”: refused.</li></ol></div>
+<div id="objs" class="grid"></div>
+<div class="card"><h2 id="inspTitle">Inspector</h2><pre id="insp" class="mono"></pre>
+<div class="row"><button id="act">Do its action</button><button id="patch">Patch behavior</button><button id="bad" class="ghost">Patch: allow negative</button><button id="undo" class="ghost">Undo</button></div>
+<div id="out"></div><h2>Journal</h2><div id="journal"></div></div>
+</main><script src="core.js"></script><script>
+const S=SchwiftyExp;let objects={Plant:{health:5,waterPower:1,action:"Water"},Lamp:{brightness:2,step:1,action:"Brighten"},Counter:{count:0,step:1,action:"Count"}};
+let selected="Plant",journal=[],history=[];
+function render(){objs.innerHTML=Object.entries(objects).map(([n,o])=>`<div class="pointable ${n===selected?"selected":""}" data-n="${n}"><strong>${n}</strong><br><span class="mono">${S.esc(JSON.stringify(o))}</span></div>`).join("");
+ document.querySelectorAll("[data-n]").forEach(el=>el.onclick=()=>{selected=el.dataset.n;render()});
+ inspTitle.textContent="Inspector · "+selected;insp.textContent=JSON.stringify(objects[selected],null,2);
+ journal.innerHTML=journal.map(j=>`<p class="mono">${S.esc(j)}</p>`).join("")||'<p class="muted">Empty. Do something.</p>';}
+function change(ask,fn){const before=S.clone(objects);let after=S.clone(objects);fn(after[selected]);
+ const v=S.gate(before,after,[{rule:"Health and counts never go below zero",check:(b,a)=>Object.values(a).every(o=>Object.values(o).every(x=>typeof x!=="number"||x>=0))||"Below zero"},{rule:"Only the inspected object changes",check:(b,a)=>Object.keys(a).filter(k=>JSON.stringify(a[k])!==JSON.stringify(b[k])).length<=1||"Another object changed"}]);
+ const r=S.receipt(ask,before[selected],after[selected],v);out.innerHTML=S.receiptHtml(r);
+ if(v.ok){history.push(before);objects=after;journal.push(r.id+" "+ask);render()}}
+act.onclick=()=>change(objects[selected].action+" "+selected,o=>{if(selected==="Plant")o.health+=o.waterPower;else if(selected==="Lamp")o.brightness+=o.step;else o.count+=o.step});
+patch.onclick=()=>change("patch "+selected+" stronger",o=>{if(o.waterPower)o.waterPower=3;else o.step=3});
+bad.onclick=()=>change("allow negative "+selected,o=>{if(o.health!==undefined)o.health=-2;else if(o.brightness!==undefined)o.brightness=-2;else o.count=-2});
+undo.onclick=()=>{if(history.length){objects=history.pop();journal.push("undo");render()}};
+render();
+</script></body></html>

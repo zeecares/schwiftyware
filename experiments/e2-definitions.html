@@ -1,0 +1,23 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Definitions, not files · Schwiftyware experiments</title><link rel="stylesheet" href="exp.css"></head><body><header><a href="index.html">Schwifty experiments</a><nav><a href="e1-point-say.html">Point</a><a href="e2-definitions.html">Definitions</a><a href="e3-rules-cells.html">Rules</a><a href="e4-live-objects.html">Objects</a><a href="e5-intent-cache.html">Regenerate</a><a href="e6-liquid-meets.html">Negotiate</a></nav></header><main>
+<p class="muted">E2 · Question: can change be a pointer move, with old versions alive?</p><h1>Definitions, not files.</h1>
+<p class="lede">A definition is immutable and named by its content. A name points at it. Change moves the pointer. Nothing is overwritten.</p>
+<div class="try"><strong>60 seconds:</strong><ol><li>Change the greeting words.</li><li>Publish. Watch the hash change, pointer move.</li><li>Old version still listed. Point back: undo.</li><li>Copy a hash. That is sharing.</li></ol></div>
+<div class="card"><div class="muted">Live: <span class="mono" id="live"></span></div><h2 id="greet"></h2>
+<label>Plain layer, for people <input id="words" value="Grand, Dublin"></label>
+<label>Agent layer, structured <input id="ast" class="mono" value='{"say":"Grand, Dublin","tone":"warm"}'></label>
+<div class="row"><button id="publish">Publish definition</button><button id="back" class="ghost">Point back (undo)</button></div><div id="out"></div></div>
+<div class="card"><h2>All versions, coexisting</h2><div id="versions"></div></div>
+</main><script src="core.js"></script><script>
+const S=SchwiftyExp;const store=new Map();let pointer=null,history=[];
+function define(def){const id=S.hash(def);store.set(id,def);return id}
+function publish(def,ask){const id=define(def);const before={pointer};const after={pointer:id};
+ const v=S.gate(before,after,[{rule:"Old definitions are never edited",check:()=>store.has(id)||"Missing"},{rule:"Pointer moves to a real definition",check:(b,a)=>store.has(a.pointer)||"Dangling pointer"}]);
+ const r=S.receipt(ask,before,after,v);out.innerHTML=S.receiptHtml(r);if(v.ok){if(pointer)history.push(pointer);pointer=id;render()}}
+function render(){const d=store.get(pointer);live.textContent="greeting → "+pointer;greet.textContent=d.say+" · "+d.tone;
+ versions.innerHTML=[...store.entries()].map(([id,d])=>`<p class="mono">${id===pointer?"●":"○"} ${id} ${S.esc(JSON.stringify(d))} <button class="ghost" data-copy="${id}">copy hash</button></p>`).join("");
+ document.querySelectorAll("[data-copy]").forEach(b=>b.onclick=()=>navigator.clipboard&&navigator.clipboard.writeText(b.dataset.copy));}
+publish({say:"Grand, Dublin",tone:"warm"},"first definition");
+publishBtn=document.getElementById("publish");publishBtn.onclick=()=>{let def;try{def=JSON.parse(ast.value)}catch(e){out.innerHTML='<div class="receipt no">Agent layer is not valid structure.</div>';return}
+ def.say=words.value;ast.value=JSON.stringify(def);publish(def,"change greeting to "+words.value)};
+back.onclick=()=>{if(history.length){pointer=history.pop();render();out.innerHTML='<div class="receipt ok"><strong>Pointer moved back.</strong> Nothing was deleted.</div>'}};
+</script></body></html>

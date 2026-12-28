@@ -36,6 +36,13 @@ You can undo it. You can take a full copy and leave.
   Checks a declaration and tries the four cheats. This fixture must fail:
   `node tools/schwifty-check.mjs test/fixtures/sneaky`
 
+## Experiments arena
+
+Point. Say. Changed. Proved. Shareable. Six 60-second experiments,
+each answering one question: gesture (E1), definitions (E2), rules
+(E3), live objects (E4), regeneration (E5), negotiation (E6).
+Start at `experiments/index.html`. Map: `experiments/EXPERIMENTS.md`.
+
 ### Dogfood in five minutes
 
 1. Open Pocket Ledger on your phone. Add three real rows from today.

@@ -1,0 +1,21 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Intent kept, code cache · Schwiftyware experiments</title><link rel="stylesheet" href="exp.css"></head><body><header><a href="index.html">Schwifty experiments</a><nav><a href="e1-point-say.html">Point</a><a href="e2-definitions.html">Definitions</a><a href="e3-rules-cells.html">Rules</a><a href="e4-live-objects.html">Objects</a><a href="e5-intent-cache.html">Regenerate</a><a href="e6-liquid-meets.html">Negotiate</a></nav></header><main>
+<p class="muted">E5 · Question: if code is deleted, can intent regenerate it, proved equal?</p><h1>Intent kept. Code is cache.</h1>
+<p class="lede">Keep intent, rules, data. Delete the implementation. Regenerate a different one. Prove same behavior.</p>
+<div class="try"><strong>60 seconds:</strong><ol><li>Read the intent. Run implementation A.</li><li>Delete the code. Regenerate B, written differently.</li><li>Equivalence check runs both on cases. Receipt or refusal.</li></ol></div>
+<div class="card"><h2>Kept</h2><p><strong>Intent:</strong> “Show food rows, biggest first, total honest.”</p>
+<p><strong>Rules:</strong> total equals visible rows · rows never edited by a view</p>
+<p class="mono">data: bread €4 food · bus €3 travel · apples €6 food</p>
+<div class="row"><button id="runA">Run A</button><button id="del" class="ghost">Delete code</button><button id="regen">Regenerate B + prove</button></div>
+<pre id="code" class="mono"></pre><div id="out"></div></div>
+</main><script src="core.js"></script><script>
+const S=SchwiftyExp;const rows=[{name:"bread",amount:4,category:"food"},{name:"bus",amount:3,category:"travel"},{name:"apples",amount:6,category:"food"}];
+const A=(rs)=>{const v=rs.filter(r=>r.category==="food").sort((a,b)=>b.amount-a.amount);return{names:v.map(r=>r.name),total:v.reduce((s,r)=>s+r.amount,0)}};
+const B=(rs)=>{let names=[],total=0;for(const r of [...rs].sort((a,b)=>b.amount-a.amount))if(r.category==="food"){names.push(r.name);total+=r.amount}return{names,total}};
+let deleted=false;code.textContent="A: filter food, sort desc, sum";
+runA.onclick=()=>{out.innerHTML=deleted?'<div class="receipt no"><strong>No code.</strong> Intent, rules and data remain.</div>':`<div class="receipt ok"><strong>A ran:</strong> ${S.esc(JSON.stringify(A(rows)))}</div>`};
+del.onclick=()=>{deleted=true;code.textContent="(deleted — cache cleared)";out.innerHTML='<div class="receipt ok"><strong>Code deleted.</strong> Nothing kept was lost.</div>'};
+regen.onclick=()=>{const cases=[rows,[],[{name:"tea",amount:2,category:"food"}],rows.concat({name:"rice",amount:6,category:"food"})];
+ const eq=S.equivalent(A,B,cases);const v={ok:eq.ok,results:[{rule:"B behaves as A on "+cases.length+" cases",ok:eq.ok,reason:"Mismatch"}]};
+ const r=S.receipt("regenerate implementation from intent",{code:"A"},{code:"B"},v);deleted=false;code.textContent="B: loop sorted rows, collect food, sum";
+ out.innerHTML=S.receiptHtml(r)+eq.rows.map(x=>`<p class="mono">${x.ok?"✓":"✗"} ${S.esc(JSON.stringify(x.a))}</p>`).join("")};
+</script></body></html>
