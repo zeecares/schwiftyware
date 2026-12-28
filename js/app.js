@@ -109,6 +109,15 @@
     return JSON.parse(JSON.stringify(x));
   }
 
+  function escapeHtml(value) {
+    return String(value)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
   function $(id) {
     return document.getElementById(id);
   }
@@ -224,10 +233,10 @@
       "<thead><tr><th>Date</th><th>Item</th><th class=\"amt\">Amount</th></tr></thead><tbody>"
     ];
     rows.forEach(function (item) {
-      const cls = inspect ? " class=\"inspectable\" data-inspect=\"row-" + item.id + "\"" : "";
+      const cls = inspect ? " class=\"inspectable\" data-inspect=\"row-" + escapeHtml(item.id) + "\"" : "";
       html.push(
-        "<tr" + cls + "><td>" + item.date + "</td><td>" + item.label +
-        "</td><td class=\"amt\">" + formatFn(item.amount) + "</td></tr>"
+        "<tr" + cls + "><td>" + escapeHtml(item.date) + "</td><td>" + escapeHtml(item.label) +
+        "</td><td class=\"amt\">" + escapeHtml(formatFn(item.amount)) + "</td></tr>"
       );
     });
     html.push("</tbody></table>");
@@ -301,7 +310,7 @@
     }
     $("st-title").textContent = st.title;
     renderLedgerTable($("st-rows"), rows, function (n) { return formatWith(st, n); }, true);
-    $("st-total").innerHTML = "<span class=\"inspectable\" data-inspect=\"total\">Total</span><span>" + total + "</span>";
+    $("st-total").innerHTML = "<span class=\"inspectable\" data-inspect=\"total\">Total</span><span>" + escapeHtml(total) + "</span>";
     $("st-ledger-hit").classList.toggle("is-selected", st.selected === "ledger");
     document.querySelectorAll("#act1 .inspectable").forEach(function (el) {
       el.classList.toggle("is-selected", el.getAttribute("data-inspect") === st.selected);
@@ -310,7 +319,7 @@
     const obj = selectedObject();
     $("st-obj-name").textContent = obj.name;
     $("st-slots").innerHTML = Object.keys(obj.slots).map(function (k) {
-      return "<tr><td>" + k + "</td><td>" + String(obj.slots[k]) + "</td></tr>";
+      return "<tr><td>" + escapeHtml(k) + "</td><td>" + escapeHtml(obj.slots[k]) + "</td></tr>";
     }).join("");
 
     document.querySelectorAll("#st-methods button").forEach(function (btn) {
@@ -822,7 +831,7 @@
     $("liq-tests").innerHTML = L.lastTests
       ? L.lastTests.split("\n").map(function (line) {
         const cls = line.indexOf("PASS") === 0 ? "pass" : line.indexOf("FAIL") === 0 ? "fail" : "";
-        return "<span class=\"" + cls + "\">" + line + "</span>";
+        return "<span class=\"" + cls + "\">" + escapeHtml(line) + "</span>";
       }).join("\n")
       : "Invariant suite idle.";
     $("liq-undo").hidden = !L.undo;
@@ -832,10 +841,10 @@
     $("liq-blocked").hidden = L.lastOutcome !== "blocked";
     $("liq-fork-banner").hidden = L.role !== "fork";
     $("liq-comments").innerHTML = L.comments.map(function (c) {
-      return "<div class=\"comment\">" + c + "</div>";
+      return "<div class=\"comment\">" + escapeHtml(c) + "</div>";
     }).join("") || "<div class=\"meta\">No comments yet.</div>";
     $("invariants").innerHTML = INVARIANTS.map(function (inv) {
-      return "<li><span class=\"lock\">locked</span> <strong>" + inv.id + "</strong> — " + inv.text + "</li>";
+      return "<li><span class=\"lock\">locked</span> <strong>" + escapeHtml(inv.id) + "</strong> — " + escapeHtml(inv.text) + "</li>";
     }).join("");
   }
 
