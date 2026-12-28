@@ -45,6 +45,15 @@ Anyone can say liquid. Schwiftyware means the gate held.
 
 The agent in both POCs is simulated and labelled. The gate is the real part.
 
+### Review on a phone, no terminal
+
+GitHub Actions runs the evidence in the cloud on every PR:
+**Verify Schwiftyware** (`.github/workflows/verify.yml`) runs the tests,
+grades the repo and both POCs, and fails if the sneaky fixture ever
+passes. Read the job summary in the GitHub app, then follow
+[`docs/REVIEW-ON-PHONE.md`](docs/REVIEW-ON-PHONE.md): evidence first,
+diff by risk, dogfood after merge.
+
 ## Tests
 
 The interpreters have dependency-free Node tests (Node 18+):
