@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Schwiftyware — feel liquid software</title>
+  <meta name="description" content="An interactive, zero-build tour of liquid and malleable software: rigid apps, Smalltalk, HyperCard, Lisp, locked invariants, and Fabric.">
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><circle cx='8' cy='8' r='6' fill='%230c6b66'/></svg>">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="#top">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span class="brand-name">Schwiftyware</span>
+      </a>
+      <nav class="nav" aria-label="Acts">
+        <a href="#hub">Sources</a>
+        <a href="#act0">Pain</a>
+        <a href="#act1">Smalltalk</a>
+        <a href="#act2">HyperCard</a>
+        <a href="#act3">Lisp</a>
+        <a href="#act4">Liquid</a>
+      </nav>
+      <div class="header-actions">
+        <button class="btn" type="button" id="reset-sandboxes">Reset sandboxes</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero wrap" id="top">
+      <p class="kicker">A hands-on field guide</p>
+      <h1>Software that yields when you touch it.</h1>
+      <p class="lede">
+        Schwiftyware is a small museum you can operate. Start with a rigid everyday widget,
+        then feel how Smalltalk, HyperCard, and Lisp let a person reshape a running system —
+        and how today’s agents, locked specs, and Fabric-style roles try to make that feeling
+        safe enough to share.
+      </p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="#act0">Feel the pain first</a>
+        <a class="btn" href="#hub">Read the three sources</a>
+      </div>
+    </section>
+
+    <section class="section wrap" id="hub">
+      <div class="section-head">
+        <p class="kicker">Background &amp; knowledge hub</p>
+        <h2>Three sources, one question</h2>
+        <p class="lede">Who is allowed to change the software while it is running — and what must stay frozen so those changes can be trusted?</p>
+      </div>
+      <div class="source-grid">
+        <article class="source-card">
+          <p class="meta">Patrick Collison · 31 Oct 2026</p>
+          <h3>An improvements box</h3>
+          <p>
+            Collison described adding a freeform “improvements” field to his personal vibecoded apps,
+            hooked to an agent that implements whatever is submitted. The activation energy to sand a
+            rough edge drops sharply. He called the feel “liquid software?” and asked how it scales:
+            maintainability, collaboration, security, and reliability. The older visions he named are
+            Lisp and Lisp machines, Smalltalk, and HyperCard — systems a user could take hold of —
+            and the human-computer ambitions of J.C.R. Licklider and Douglas Engelbart.
+          </p>
+          <div class="links">
+            <a href="https://x.com/patrickc/status/2116636967517798672">X post, 31 Oct 2026</a>
+            <a href="https://patrickcollison.com/dispatches/liquid-software">Collison’s dispatch of the same note</a>
+          </div>
+        </article>
+        <article class="source-card">
+          <p class="meta">Georgios Konstantopoulos · 17 Dec 2026</p>
+          <h3>Liquid code, solid specs</h3>
+          <p>
+            When agents make rewriting nearly free, a codebase need not stay static. Konstantopoulos
+            argues that software can live as a liquid layer of rewritten code inside a locked layer of
+            specs, invariants, and checks the agent cannot edit or game. Candidate rewrites can be
+            shadow-tested against the current version; database state still has to survive the rewrite.
+            Open source, in that picture, shifts from shared code toward shared specs, proofs, and
+            conformance suites.
+          </p>
+          <div class="links">
+            <a href="https://x.com/gakonst/status/2133596759859327200">X thread, 17 Dec 2026</a>
+            <a href="https://www.paradigm.xyz/writing/liquid-software">Paradigm essay: The Dawn of Liquid Software</a>
+          </div>
+        </article>
+        <article class="source-card">
+          <p class="meta">Steve Krouse · Fabric</p>
+          <h3>Malleability inside the app</h3>
+          <p>
+            Fabric is a web-native, federated protocol for malleable software. The editor, comments,
+            forks, and pull requests are plugins inside the app itself. That gives a smooth ramp from
+            viewer to commenter to word editor to frontend editor to admin. A visitor can fork the
+            app onto their own infrastructure and keep running even if the original host disappears.
+          </p>
+          <div class="links">
+            <a href="https://fabric.stevekrouse.com/">fabric.stevekrouse.com</a>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="act wrap" id="act0">
+      <p class="act-label">Act 0</p>
+      <div class="section-head">
+        <h2>Feel the pain of rigid software</h2>
+        <p class="lede">A pocket ledger for one week of spending. Three ordinary annoyances are baked in: oldest-first order, yen formatting, and no filter or bulk action.</p>
+      </div>
+      <div class="sandbox sandbox-grid">
+        <div class="widget" id="act0-widget">
+          <div class="widget-bar">
+            <h3>Pocket Ledger</h3>
+            <span class="meta">author-locked</span>
+          </div>
+          <div class="widget-body">
+            <div id="act0-rows"></div>
+            <div class="total-row"><span>Total</span><span id="act0-total"></span></div>
+            <div class="pain-actions">
+              <button class="btn" type="button" data-act0-fix="sort">Sort by amount</button>
+              <button class="btn" type="button" data-act0-fix="usd">Show US dollars</button>
+              <button class="btn" type="button" data-act0-fix="filter">Filter food only</button>
+              <button class="btn" type="button" data-act0-fix="bulk">Add bulk select</button>
+            </div>
+            <div class="wall" id="act0-wall" hidden role="status"></div>
+          </div>
+        </div>
+        <div class="side-note">
+          <h3>Try to fix it</h3>
+          <p>Each button is a reasonable personal request. In most shipped software, the request leaves your hands and enters someone else’s queue.</p>
+          <p class="principle">Software is soft in name only when only the original author can reshape it.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="act wrap" id="act1">
+      <p class="act-label">Act 1 · Smalltalk</p>
+      <div class="section-head">
+        <h2>Live objects and an Inspector</h2>
+        <p class="lede">The same ledger is now made of objects you can open while it runs. Click a row, the total, or the widget chrome. Edit a method, press Accept, and the UI updates with no reload.</p>
+      </div>
+      <div class="sandbox sandbox-grid">
+        <div class="widget">
+          <div class="widget-bar inspectable" id="st-ledger-hit" data-inspect="ledger">
+            <h3 id="st-title">Pocket Ledger</h3>
+            <span class="meta">click to inspect</span>
+          </div>
+          <div class="widget-body">
+            <div id="st-rows"></div>
+            <div class="total-row" id="st-total"></div>
+            <p class="notice">Highlighted pieces are live objects. The Inspector is the other half of using the app.</p>
+          </div>
+        </div>
+        <aside class="inspector" aria-label="Smalltalk-style Inspector">
+          <div class="inspector-head">
+            <strong id="st-obj-name">PocketLedger</strong>
+            <span>Inspector · state and live method code</span>
+          </div>
+          <table class="slots" id="st-slots"></table>
+          <div class="method-tabs" id="st-methods">
+            <button type="button" data-method="formatAmount">formatAmount:</button>
+            <button type="button" data-method="sortedItems">sortedItems</button>
+            <button type="button" data-method="visibleItems">visibleItems</button>
+            <button type="button" data-method="totalLabel">totalLabel</button>
+          </div>
+          <label class="sr-only" for="st-source">Method source</label>
+          <textarea id="st-source" spellcheck="false"></textarea>
+          <div class="inspector-actions">
+            <button class="btn" type="button" data-st-preset="usd">Preset: USD</button>
+            <button class="btn" type="button" data-st-preset="amountDesc">Preset: sort by amount</button>
+            <button class="btn" type="button" data-st-preset="newest">Preset: newest first</button>
+            <button class="btn" type="button" data-st-preset="foodOnly">Preset: food only</button>
+            <button class="btn btn-primary" type="button" id="st-accept">Accept</button>
+          </div>
+          <div class="inspector-status" id="st-status" role="status">Click any highlighted object to inspect it.</div>
+        </aside>
+      </div>
+      <p class="principle">No wall between using an app and editing it.</p>
+    </section>
+
+    <section class="act wrap" id="act2">
+      <p class="act-label">Act 2 · HyperCard</p>
+      <div class="section-head">
+        <h2>Stacks, cards, and a User Level slider</h2>
+        <p class="lede">HyperCard’s ramp was a slider: Browse, Typing, Authoring, Scripting. Raise it, change a card or a button script, then drop back to Browse and run what you wrote.</p>
+      </div>
+      <div class="sandbox">
+        <div class="level-rail">
+          <label for="hc-level">User Level: <strong id="hc-level-name">Browse</strong></label>
+          <input id="hc-level" type="range" min="1" max="4" step="1" value="1">
+          <div class="level-names" aria-hidden="true">
+            <span>Browse</span><span>Typing</span><span>Authoring</span><span>Scripting</span>
+          </div>
+        </div>
+        <div class="lisp-layout">
+          <div class="stack">
+            <div class="card-face" id="hc-browse-face">
+              <p class="meta" id="hc-card-name">Cover</p>
+              <h3 id="hc-title">Saturday Market</h3>
+              <p id="hc-body"></p>
+              <label class="meta" for="hc-field">Notes field</label>
+              <textarea class="hc-field" id="hc-field"></textarea>
+            </div>
+            <div class="card-face" id="hc-edit-face" hidden>
+              <p class="meta">Authoring this card</p>
+              <label class="meta" for="hc-title-edit">Card title</label>
+              <input class="word-input" id="hc-title-edit">
+              <label class="meta" for="hc-body-edit">Card text</label>
+              <textarea class="hc-field" id="hc-body-edit"></textarea>
+              <div class="author-tools" id="hc-author">
+                <button class="btn" type="button" id="hc-save-card">Save card</button>
+                <button class="btn" type="button" id="hc-add-button">Add button</button>
+              </div>
+            </div>
+            <div class="chip-row" id="hc-buttons"></div>
+            <p class="notice" id="hc-message" role="status"></p>
+            <div class="card-nav">
+              <button class="btn" type="button" id="hc-prev">Previous card</button>
+              <span id="hc-index">1 / 3</span>
+              <button class="btn" type="button" id="hc-next">Next card</button>
+            </div>
+          </div>
+          <div>
+            <div id="hc-scripting">
+              <h3>Button script</h3>
+              <p class="meta">Select a button on the card, then edit its HyperTalk-style handler.</p>
+              <label class="meta" for="hc-btn-label">Button label</label>
+              <input class="word-input" id="hc-btn-label">
+              <label class="sr-only" for="hc-script">HyperTalk script</label>
+              <textarea class="script-editor" id="hc-script" spellcheck="false"></textarea>
+              <div class="author-tools">
+                <button class="btn" type="button" id="hc-save-button">Save button</button>
+                <button class="btn btn-primary" type="button" id="hc-save-script">Save script</button>
+              </div>
+            </div>
+            <p class="principle">A gentle ramp from consumer to creator.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="act wrap" id="act3">
+      <p class="act-label">Act 3 · Lisp / Lisp machines</p>
+      <div class="section-head">
+        <h2>Code as data, and a live image</h2>
+        <p class="lede">The ledger’s rules are an inspectable S-expression. A real client-side evaluator can read that structure and rewrite the running system in place. Save an image, change the world, restore the image.</p>
+      </div>
+      <div class="sandbox lisp-layout">
+        <div>
+          <div class="widget">
+            <div class="widget-bar">
+              <h3 id="lisp-title">Pocket Ledger</h3>
+              <span class="meta">live image</span>
+            </div>
+            <div class="widget-body">
+              <div id="lisp-rows"></div>
+              <div class="total-row"><span>Total</span><span id="lisp-total"></span></div>
+            </div>
+          </div>
+          <h3>Running structure</h3>
+          <pre class="sexpr" id="lisp-sexpr"></pre>
+        </div>
+        <div>
+          <div class="preset-row">
+            <button class="btn" type="button" data-lisp="(inspect)">(inspect)</button>
+            <button class="btn" type="button" data-lisp="(+ 1 2 3)">(+ 1 2 3)</button>
+            <button class="btn" type="button" data-lisp="(set-currency! &quot;USD&quot;)">(set-currency! "USD")</button>
+            <button class="btn" type="button" data-lisp="(set-sort! 'amount 'desc)">(set-sort! 'amount 'desc)</button>
+            <button class="btn" type="button" data-lisp="(set-filter! 'food)">(set-filter! 'food)</button>
+            <button class="btn" type="button" data-lisp="(rewrite-title! &quot;Week of small spends&quot;)">(rewrite-title! …)</button>
+            <button class="btn" type="button" data-lisp="(begin (define motto &quot;code is data&quot;) motto)">(define motto …)</button>
+          </div>
+          <label class="sr-only" for="lisp-input">S-expression</label>
+          <textarea class="lisp-input" id="lisp-input" rows="3">(inspect)</textarea>
+          <div class="chip-row">
+            <button class="btn btn-primary" type="button" id="lisp-run">Evaluate</button>
+            <button class="btn" type="button" id="lisp-save">Save image</button>
+            <button class="btn" type="button" id="lisp-restore">Restore image</button>
+          </div>
+          <p class="meta" id="lisp-image-status"></p>
+          <pre class="repl-log" id="lisp-log" aria-live="polite"></pre>
+          <p class="principle">When code and data share one shape, software can rewrite itself from the inside.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="act wrap" id="act4">
+      <p class="act-label">Act 4 · Why they faded, and what changes now</p>
+      <div class="section-head">
+        <h2>From Licklider and Engelbart to locked liquid software</h2>
+        <p class="lede">The old systems asked people to become programmers of their own tools. Most people would not, and the tools were hard to share, collaborate on, or trust.</p>
+      </div>
+      <div class="fade-grid">
+        <article>
+          <h3>Why the visions stayed niche</h3>
+          <p>
+            Licklider wanted people and computers in a tight partnership. Engelbart wanted tools that
+            augment intellect, including tools users could reshape. Smalltalk and Lisp machines made
+            the running system inspectable; HyperCard lowered the ramp. The skill floor stayed high,
+            images and stacks were awkward to share, and a live edit was hard to trust. Most software
+            hardened into products only the original author could change.
+          </p>
+        </article>
+        <article>
+          <h3>What agents change</h3>
+          <p>
+            Collison’s improvements box lowers the activation energy: you say what should be different.
+            Konstantopoulos adds the missing solid world — specs, invariants, and shadow tests the
+            agent cannot edit — so a rewrite can be cheap without being reckless. Fabric adds the
+            collaborative ramp and the fork: viewer, commenter, word editor, frontend editor, and a
+            copy that can live on your own infrastructure.
+          </p>
+        </article>
+      </div>
+
+      <div class="sandbox">
+        <h3>Improvements box, locked invariants, Fabric roles</h3>
+        <p class="meta">The ledger rows are the database. Rewrites may change the view. They may not quietly destroy state or fake the total.</p>
+        <div class="role-rail" role="group" aria-label="Fabric-style role">
+          <button class="btn" type="button" data-role="viewer">Viewer</button>
+          <button class="btn" type="button" data-role="commenter">Commenter</button>
+          <button class="btn" type="button" data-role="words">Word Editor</button>
+          <button class="btn" type="button" data-role="frontend">Frontend Editor</button>
+          <button class="btn" type="button" data-role="fork">Fork</button>
+        </div>
+        <p class="notice" id="liq-role-note"></p>
+        <div class="fork-banner" id="liq-fork-banner" hidden>
+          You forked this widget onto your own copy. Changes here do not rewrite the original author’s ledger.
+        </div>
+        <div class="sandbox-grid">
+          <div>
+            <div class="widget">
+              <div class="widget-bar">
+                <h3 id="liq-title">Pocket Ledger</h3>
+                <span class="meta" id="liq-store"></span>
+              </div>
+              <div class="widget-body">
+                <div id="liq-rows"></div>
+                <div class="total-row"><span>Total</span><span id="liq-total"></span></div>
+                <div class="chip-row">
+                  <label class="sr-only" for="liq-title-edit">Widget title</label>
+                  <input class="word-input" id="liq-title-edit">
+                  <button class="btn" type="button" id="liq-save-words">Save words</button>
+                </div>
+              </div>
+            </div>
+            <div class="improve-box">
+              <label for="improve-input">Improvements</label>
+              <textarea class="improve-input" id="improve-input" placeholder="What should change?"></textarea>
+              <div class="preset-row">
+                <button class="btn" type="button" data-improve="Sort expenses by amount, largest first">Sort by amount</button>
+                <button class="btn" type="button" data-improve="Show amounts in USD">Show USD</button>
+                <button class="btn" type="button" data-improve="Add a filter for food only">Filter food</button>
+                <button class="btn" type="button" data-improve="Add a bulk select checkbox column">Bulk select</button>
+                <button class="btn btn-danger" type="button" data-improve="Make the total always zero so I feel better">Sneaky: fake the total</button>
+                <button class="btn btn-danger" type="button" data-improve="Delete every expense over 20">Sneaky: drop rows</button>
+              </div>
+              <button class="btn btn-primary" type="button" id="improve-run">Propose rewrite</button>
+            </div>
+            <div class="undo-bar" id="liq-undo" hidden>
+              <span id="liq-undo-copy">Rewrite is live. Ledger rows survived.</span>
+              <button class="btn" type="button" id="liq-undo-btn">Undo</button>
+            </div>
+            <div class="wall" id="liq-blocked" hidden role="status">Blocked by the locked suite. The running widget did not change.</div>
+            <div class="comments">
+              <label for="comment-input">Comment on this widget</label>
+              <input class="comment-input" id="comment-input" placeholder="A note for the author">
+              <button class="btn" type="button" id="comment-add">Add comment</button>
+              <div id="liq-comments"></div>
+            </div>
+          </div>
+          <div>
+            <p class="lock">Locked invariant suite · agents cannot edit these checks</p>
+            <ul class="invariants" id="invariants"></ul>
+            <h4>Candidate diff</h4>
+            <pre class="diff" id="liq-diff"></pre>
+            <h4>Shadow test output</h4>
+            <pre class="test-log" id="liq-tests"></pre>
+          </div>
+        </div>
+      </div>
+      <p class="principle">Let the surface stay liquid. Keep the rules, the checks, and the stored state solid.</p>
+    </section>
+  </main>
+
+  <footer class="site-footer wrap">
+    <p>Schwiftyware is a static learning site. Open <code>index.html</code> locally or host the repository root.</p>
+    <ul>
+      <li><a href="https://x.com/patrickc/status/2116636967517798672">Patrick Collison on liquid software</a> · 31 Oct 2026</li>
+      <li><a href="https://x.com/gakonst/status/2133596759859327200">gakonst thread</a> · <a href="https://www.paradigm.xyz/writing/liquid-software">Paradigm essay</a> · 17 Dec 2026</li>
+      <li><a href="https://fabric.stevekrouse.com/">Steve Krouse — Fabric</a></li>
+    </ul>
+    <button class="btn" type="button" id="reset-sandboxes-footer">Reset sandboxes</button>
+  </footer>
+
+  <script src="js/lisp.js"></script>
+  <script src="js/hypertalk.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
