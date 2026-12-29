@@ -26,6 +26,22 @@ Medium is the message (McLuhan): sealed apps made users; liquid medium makes dir
 
 Electricity analogy: discovered, then decades before factories redesigned. First one big motor, same shafts and belts. We are in the one-big-motor phase: LLM as faster typist inside files, builds, deploys, app boundaries, plugin seams.
 
+## Lineage (Zee's intellectual roots, do not flatten)
+
+李如一 (Lawrence Li), 一天世界 podcast/blog, taught Zee this line: Whole Earth Catalog / Stewart Brand -> Bret Victor -> Dynamicland. Schwiftyware is that lineage meeting the LLM. Catalogue Zee had made: tech spine EP3 Whole Earth -> EP14 Ted Nelson/HyperCard -> EP23 Engelbart via Victor -> EP70 Labo/Dynamicland leaving the screen -> EP90 Dynamicland 2024.
+
+- Whole Earth: access to tools, catalogue as medium, user as maker. Bricks and slope before software had words for them.
+- Magic Ink (Bret Victor, 2006) https://worrydream.com/MagicInk/MagicInk.pdf : interactivity is a curse and a crutch. Most software is information software; people turn to it to learn. Design context-sensitive information graphics, not machines to push. Infer context from environment first, history second, ask user last; interaction is last resort. Every click is a designer failing to infer. Ahead of time: data-dependent graphics without engineers, implicit context-sharing between independent programs, software learning from history.
+- Dynamicland, humane dynamic medium https://dynamicland.org/2024/FAQ/#A_humane_dynamic_medium : medium is how people conceive/share thoughts; new media make new thoughts conceivable; deepest effects only when diffused through culture, scribes do not give literacy. Communal, full agency, real world. Agency: view/change/extend/remake everything relied on, top to bottom, human scale. Authoring not programming: sentences, drawings, arranging materials, idea to explore/reply to, not tool for users. No apps, no users, symmetric reading/writing, scratch-paper programs. Realtalk: rulecards all the way down, when you see this say that, board game people and things play together; erase computer and interface, computation as property of materials; coordination language natural, process language fills gaps; live-editable, instant recompile, state visible, point-at-able.
+
+Schwiftyware = lineage + LLM:
+
+- LLM is inference engine Victor lacked in 2006. Environment + history + intent inferred continuously; ink rearranges itself to show what is needed, before asking. Best interface may be no interface; stone already fell.
+- Dynamicland erases computer into room; Magic Ink erases interaction into graphic; Schwiftyware erases deploy into intent. Same enemy: interface as fence.
+- Dynamicland safety is physical presence: same room, trusted people, visible everything. Ours is strangers/networks/phone: proof and receipts are physical presence simulated. Receipt travels, re-proves, no trust in author.
+- Dynamicland is place-bound, slow, Berkeley library; Zee's stone rolls on phone in Dublin, immigrants, children, strangers, now. Agent is projector/camera: any screen a table, any sentence a rulecard.
+- Tensions to argue, not resolve by slogan: standard vs local (Dynamicland refuses cloud/monoculture; Zee wants standard humanity remembers; Lego resolution universal stud, local castles). Interaction vs inference (point-say-changed still worships interaction; Magic Ink says answer already on page). Communal room vs network strangers. Authoring sentences vs agent-written code lower layer: who is author when model writes?
+
 ## Plugin ceiling (researched, primary sources)
 
 Same silhouette everywhere: small frozen kernel, everything above melts, agent writes melt live.
@@ -76,6 +92,7 @@ None solve: behavior diff as unit, layered authored rules, mandatory ungameable 
 - Liquid-liquid: two melting systems, rule conflicts, negotiated seam, both kept.
 - Blank page: pointing needs a thing; hardest making starts from nothing. First-minute frozen rules, who sets?
 - Latency: model writing tens of seconds breaks gravity. Streaming partial behavior? Cached bricks? Smaller language faster to write/check?
+- Inference vs interaction: how much should page already know/show before user points or says? When is asking failure?
 - Pixel field parked: surface trick, meaning/accessibility/state costs too high. Do not revive without new argument.
 
 ## Breakthrough test
