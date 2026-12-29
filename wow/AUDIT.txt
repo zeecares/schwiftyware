@@ -1,0 +1,19 @@
+Wow POC phone audit 390x844 (jsdom drive; screenshot blocked: meta-chromium policy error, playwright install approval timed out)
+index.html title= Wow POCs — Schwiftyware buttons= 0 clicked= 0 header= true navLinks= 4 errors= []
+sentence.html title= Sentence — Schwiftyware buttons= 11 clicked= 11 header= true navLinks= 4 errors= []
+river.html title= River — Schwiftyware buttons= 18 clicked= 14 header= true navLinks= 4 errors= []
+regrow.html title= Regrow — Schwiftyware buttons= 15 clicked= 14 header= true navLinks= 4 errors= []
+
+header{position:sticky;top:0;z-index:10;background:rgba(11,16,32,.94);backdrop-filter:blur(8px);border-bottom:1px solid #26305a}
+.bar{display:flex;align-items:center;gap:10px;padding:6px 12px;min-height:52px}
+nav{display:flex;gap:6px;overflow-x:auto;flex-wrap:nowrap;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+button,.btn{min-height:48px;padding:12px 18px;border-radius:14px;border:1px solid #3a4a94;background:#1b2752;color:#fff;font:inherit;font-weight:700;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+.brick{min-height:48px;border-radius:12px;background:#232f66;border:1px solid #46579f}
+input[type=text]{width:100%;min-height:52px;border-radius:14px;border:1px solid #3a4a94;background:#101836;color:#fff;font:inherit;padding:12px 14px}
+input[type=range]{width:100%;min-height:48px}
+ℹ pass 22
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 436.430727
