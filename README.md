@@ -36,22 +36,6 @@ You can undo it. You can take a full copy and leave.
   Checks a declaration and tries the four cheats. This fixture must fail:
   `node tools/schwifty-check.mjs test/fixtures/sneaky`
 
-## Wow POCs: bricks, not apps
-
-Three silhouettes, sixty seconds each, start at `wow/index.html`:
-
-1. **Sentence** (`wow/sentence.html`): no app, a living sentence. Tap a
-   word, the evening rebuilds. Break a frozen rule, read the refusal.
-   Add clause bricks nobody scripted. Send the sentence to Regrow.
-2. **River** (`wow/river.html`): time is the material. Scrub history,
-   branch the past, compare futures. Proved past cannot be edited.
-   Old untouched bricks glow: survival is reliability.
-3. **Regrow** (`wow/regrow.html`): intent kept, code cache. Delete the
-   code, regrow a different implementation, equivalence proof runs live.
-
-Unit: a change is a sentence with proof. It travels in a link between
-POCs and people. No host, no plugins, no deploy.
-
 ### Dogfood in five minutes
 
 1. Open Pocket Ledger on your phone. Add three real rows from today.
