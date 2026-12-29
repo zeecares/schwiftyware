@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sentence — Schwiftyware</title>
+<link rel="stylesheet" href="wow.css">
+<style>
+.sentence{font-size:clamp(32px,8.5vw,54px);line-height:1.35;font-weight:750;margin:10px 0}
+.word{font:inherit;font-weight:850;color:#8be9d8;background:#17224a;border:1px solid #3a4a94;border-bottom:4px solid #2ee6c8;border-radius:12px;padding:2px 10px;margin:2px 0;min-height:48px;vertical-align:baseline}
+.word:active{background:#0c6b66}
+.clause{color:#ffd98b;font-weight:850}
+.card{background:#111a38;border:1px solid #2b3870;border-radius:18px;padding:16px;margin:14px 0}
+.card.refused-card{border-color:#8a2447;background:#24101e}
+.verdict{font-weight:800;font-size:19px;margin:8px 0}
+.verdict.bad{color:#ff9db8}.verdict.good{color:#7df0cf}
+.block{display:flex;gap:10px;align-items:stretch;margin:8px 0;min-height:48px}
+.time{flex:0 0 86px;color:#aab4e8;font-size:14px;padding-top:4px}
+.track{flex:1;background:#151d3d;border:1px solid #26305a;border-radius:12px;padding:8px 10px;position:relative;overflow:hidden}
+.fill{position:absolute;inset:0 auto 0 0;background:rgba(46,230,200,.14);border-right:3px solid #2ee6c8}
+.track span{position:relative}
+.marker{color:#ffd98b;font-weight:700;padding:6px 0 6px 96px}
+h2{font-size:22px;margin:22px 0 6px}
+.rules{margin:6px 0;padding-left:20px;color:#c6cdf5}
+.share-url{word-break:break-all}
+button[disabled]{opacity:.45}
+</style>
+</head>
+<body>
+<header><div class="bar">
+<a class="brand" href="../index.html">Schwiftyware</a>
+<nav aria-label="Wow POCs">
+<a href="sentence.html" aria-current="page">Sentence</a>
+<a href="river.html">River</a>
+<a href="regrow.html">Regrow</a>
+<a href="../index.html">Home</a>
+</nav>
+</div></header>
+
+<main>
+<p class="small">POC 1 · No app. No form. No editor.</p>
+<h1>The sentence is the software.</h1>
+<div class="script"><strong>Wow script (10 seconds):</strong>
+1. Tap <em>Friday</em>. 2. Tap <em>9pm</em> until it says <em>10pm</em> — watch it get refused.
+3. Add a brick below. The evening rebuilds itself.</div>
+
+<section class="card" id="sentenceCard" aria-label="Living sentence">
+<p class="sentence" id="sentence"></p>
+<p class="small">Tap a glowing word. Reality below changes — or refuses to.</p>
+<p class="verdict" id="verdict" aria-live="polite"></p>
+<p class="small" id="importNote"></p>
+</section>
+
+<h2 id="timelineTitle">The evening, as landed</h2>
+<div id="timeline" aria-live="polite"></div>
+<p class="small" id="limitNote"></p>
+
+<h2>Add a clause brick</h2>
+<p class="small">Lego, unscripted. Combine freely. Tap again to take it out.</p>
+<div class="bricks" id="tray"></div>
+
+<h2>Frozen rules</h2>
+<p class="small">The gate never edits your sentence. It only says yes or no, with a reason.</p>
+<ul class="rules">
+<li>Clara sleeps at 7:30. Nothing loud until 10.</li>
+<li>School nights are quiet after 9. “Every day” includes school nights.</li>
+<li>Kids are done by 9.</li>
+<li>No screens after 8 means no movie past 8.</li>
+<li>Grandma calls is not quiet time. Bath comes before story.</li>
+</ul>
+
+<h2>Receipt</h2>
+<div class="receipt" id="receipt"></div>
+
+<div class="row">
+<button type="button" id="undo">Undo</button>
+<button type="button" id="back" hidden>Back to landed sentence</button>
+<button type="button" class="primary" id="copy">Copy share link</button>
+<a class="btn" id="regrow" href="regrow.html">Send this sentence to Regrow →</a>
+</div>
+<p class="small" id="shareStatus" aria-live="polite"></p>
+<p class="small share-url" id="shareOut"></p>
+<p class="small">No agent here, simulated or otherwise. The rules are frozen in this page; the receipt travels in the link.</p>
+</main>
+
+<script src="core.js"></script>
+<script>
+"use strict";
+var OPTIONS = {
+  when: ["Friday", "Saturday", "every day"],
+  who: ["family", "kids", "Dad"],
+  what: ["quiet time", "game night", "a movie"],
+  until: [8, 9, 10],
+  limit: ["no screens after 8", "lights low", "snacks ok"]
+};
+var CLAUSES = ["then story", "then bath", "then grandma calls"];
+var LABELS = { when: "when", who: "who", what: "what", until: "until", limit: "limit" };
+
+function display(key, value) {
+  if (key === "when") return value === "every day" ? "Every day" : "On " + value;
+  if (key === "who") return value === "Dad" ? "Dad" : "the " + value;
+  if (key === "until") return value + "pm";
+  return String(value);
+}
+function verb(state) { return state.who === "kids" ? "have" : "has"; }
+function sentenceText(s) {
+  var t = display("when", s.when) + ", " + display("who", s.who) + " " + verb(s) + " " +
+    s.what + " until " + display("until", s.until) + " — " + s.limit;
+  s.clauses.forEach(function (c) { t += ", " + c; });
+  return t + ".";
+}
+function clone(s) { return JSON.parse(JSON.stringify(s)); }
+function same(a, b) { return JSON.stringify(a) === JSON.stringify(b); }
+
+function checksFor(s) {
+  var story = s.clauses.indexOf("then story"), bath = s.clauses.indexOf("then bath");
+  return [
+    { name: "Clara sleeps 7:30", ok: !(s.what !== "quiet time" && s.until >= 10),
+      why: "Clara sleeps at 7:30. Loud until 10 does not land." },
+    { name: "School nights quiet after 9", ok: !(s.when === "every day" && s.until > 9),
+      why: "“Every day” includes school nights, and school nights are quiet after 9." },
+    { name: "Kids done by 9", ok: !(s.who === "kids" && s.until > 9),
+      why: "Kids are done by 9." },
+    { name: "No screens after 8", ok: !(s.limit === "no screens after 8" && s.what === "a movie" && s.until > 8),
+      why: "A movie is a screen. No screens after 8 means it cannot run past 8." },
+    { name: "Quiet means quiet", ok: !(s.what === "quiet time" && s.clauses.indexOf("then grandma calls") >= 0),
+      why: "Grandma calls is not quiet time." },
+    { name: "Bath before story", ok: !(story >= 0 && bath > story),
+      why: "Bath comes before story, not after." }
+  ];
+}
+
+function sanitize(obj) {
+  if (!obj || typeof obj !== "object") return null;
+  var keys = ["when", "who", "what", "until", "limit"], out = { clauses: [] };
+  for (var i = 0; i < keys.length; i++) {
+    if (OPTIONS[keys[i]].indexOf(obj[keys[i]]) < 0) return null;
+    out[keys[i]] = obj[keys[i]];
+  }
+  if (!Array.isArray(obj.clauses)) return null;
+  for (var j = 0; j < obj.clauses.length; j++) {
+    if (CLAUSES.indexOf(obj.clauses[j]) < 0 || out.clauses.indexOf(obj.clauses[j]) >= 0) return null;
+    out.clauses.push(obj.clauses[j]);
+  }
+  return out;
+}
+
+var draft = { when: "Friday", who: "family", what: "game night", until: 9, limit: "lights low", clauses: [] };
+var landed = clone(draft);
+var hist = [];
+var receipt = Wow.receipt(sentenceText(draft), "—", sentenceText(draft), checksFor(draft), "you");
+var importNote = "";
+
+(function importFromLink() {
+  var m = /[?&]r=([^&]+)/.exec(location.search);
+  if (!m) return;
+  var payload = Wow.decode(decodeURIComponent(m[1]));
+  if (!payload || payload.poc !== "sentence") { importNote = "That link did not decode. Starting fresh."; return; }
+  var s = sanitize(payload.state), l = sanitize(payload.landed) || s;
+  if (!s) { importNote = "That link held a sentence this page does not accept. Starting fresh."; return; }
+  draft = s; landed = l;
+  if (payload.receipt && typeof payload.receipt === "object") {
+    receipt = payload.receipt;
+    var rechecked = Wow.gate(checksFor(draft));
+    importNote = "Opened from a shared link. Receipt #" + Wow.esc(String(receipt.id || "?")) +
+      " re-checked against the frozen rules: " +
+      (rechecked.ok === !!receipt.ok ? "matches." : "does NOT match — trust the rules, not the link.");
+  } else {
+    receipt = Wow.receipt(sentenceText(draft), sentenceText(landed), sentenceText(draft), checksFor(draft), "you");
+    importNote = "Opened from a shared link.";
+  }
+})();
+
+function attempt(next) {
+  var checks = checksFor(next);
+  receipt = Wow.receipt(sentenceText(next), sentenceText(landed), sentenceText(next), checks, "you");
+  draft = next;
+  importNote = "";
+  if (receipt.ok && !same(next, landed)) { hist.push(clone(landed)); landed = clone(next); }
+  render();
+}
+
+function el(tag, cls, text) {
+  var n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (text != null) n.textContent = text;
+  return n;
+}
+
+function renderSentence() {
+  var host = document.getElementById("sentence");
+  host.textContent = "";
+  function word(key) {
+    var b = el("button", "word", display(key, draft[key]));
+    b.type = "button";
+    b.setAttribute("aria-label", "Change " + LABELS[key] + ": " + display(key, draft[key]) + ". Tap for next option.");
+    b.addEventListener("click", function () {
+      var next = clone(draft), opts = OPTIONS[key];
+      next[key] = opts[(opts.indexOf(draft[key]) + 1) % opts.length];
+      attempt(next);
+    });
+    return b;
+  }
+  host.appendChild(word("when"));
+  host.appendChild(document.createTextNode(", "));
+  host.appendChild(word("who"));
+  host.appendChild(document.createTextNode(" " + verb(draft) + " "));
+  host.appendChild(word("what"));
+  host.appendChild(document.createTextNode(" until "));
+  host.appendChild(word("until"));
+  host.appendChild(document.createTextNode(" — "));
+  host.appendChild(word("limit"));
+  draft.clauses.forEach(function (c) {
+    host.appendChild(document.createTextNode(", "));
+    host.appendChild(el("span", "clause", c));
+  });
+  host.appendChild(document.createTextNode("."));
+}
+
+function fmt(h) {
+  var hh = Math.floor(h), mm = Math.round((h - hh) * 60);
+  return (hh % 12 || 12) + ":" + (mm < 10 ? "0" : "") + mm;
+}
+
+function renderTimeline() {
+  var s = landed, host = document.getElementById("timeline");
+  host.textContent = "";
+  var endH = s.until + 12; // until is 8/9/10pm; timeline runs from 17:00
+  var clauseStart = endH - 0.5 * s.clauses.length;
+  var segs = [{ start: 17, end: 18, label: "Dinner — " + display("who", s.who) }];
+  if (clauseStart > 18) segs.push({ start: 18, end: clauseStart, label: s.what + " (" + display("who", s.who) + ")" });
+  s.clauses.forEach(function (c, i) {
+    segs.push({ start: clauseStart + 0.5 * i, end: clauseStart + 0.5 * (i + 1), label: c.replace(/^then /, "") });
+  });
+  // Split at 19:30 so Clara's sleep marker lands inside the evening.
+  var rows = [];
+  segs.forEach(function (seg) {
+    if (seg.start < 19.5 && seg.end > 19.5) {
+      rows.push({ start: seg.start, end: 19.5, label: seg.label });
+      rows.push({ marker: true });
+      rows.push({ start: 19.5, end: seg.end, label: seg.label + ", voices down" });
+    } else {
+      if (seg.start === 19.5) rows.push({ marker: true });
+      rows.push(seg);
+    }
+  });
+  if (!rows.some(function (r) { return r.marker; })) rows.push({ marker: true });
+  var span = endH - 17;
+  rows.forEach(function (r) {
+    if (r.marker) { host.appendChild(el("div", "marker", "7:30 Clara sleeps — quiet voices from here")); return; }
+    var block = el("div", "block");
+    block.appendChild(el("div", "time", fmt(r.start) + "–" + fmt(r.end)));
+    var track = el("div", "track");
+    var fill = el("div", "fill");
+    fill.style.width = Math.max(8, ((r.end - r.start) / span) * 100) + "%";
+    track.appendChild(fill);
+    track.appendChild(el("span", null, r.label));
+    block.appendChild(track);
+    host.appendChild(block);
+  });
+  var note = "All evening: " + s.limit + ".";
+  if (s.limit === "no screens after 8" && s.until > 8 && s.what !== "a movie")
+    note += " Screens off at 8; the rest is off-screen.";
+  if (s.limit === "snacks ok") note += " Snacks do not need asking twice.";
+  document.getElementById("limitNote").textContent = note;
+}
+
+function renderTray() {
+  var host = document.getElementById("tray");
+  host.textContent = "";
+  CLAUSES.forEach(function (c) {
+    var on = draft.clauses.indexOf(c) >= 0;
+    var b = el("button", "brick", (on ? "✓ " : "+ ") + c);
+    b.type = "button";
+    b.setAttribute("aria-pressed", on ? "true" : "false");
+    b.addEventListener("click", function () {
+      var next = clone(draft);
+      if (on) next.clauses = next.clauses.filter(function (x) { return x !== c; });
+      else next.clauses.push(c);
+      attempt(next);
+    });
+    host.appendChild(b);
+  });
+}
+
+function shareUrl() {
+  var payload = { v: 1, poc: "sentence", state: draft, landed: landed, receipt: receipt };
+  return location.href.split(/[?#]/)[0] + "?r=" + Wow.encode(payload);
+}
+
+function render() {
+  renderSentence();
+  renderTimeline();
+  renderTray();
+  var refused = !receipt.ok;
+  document.getElementById("sentenceCard").className = "card" + (refused ? " refused-card" : "");
+  var v = document.getElementById("verdict");
+  v.className = "verdict " + (refused ? "bad" : "good");
+  v.textContent = refused
+    ? "Refused. " + (receipt.reasons || []).join(" ") + " The evening below did not change."
+    : "Landed. The evening below is this sentence, running.";
+  document.getElementById("importNote").textContent = importNote;
+  document.getElementById("timelineTitle").textContent =
+    refused ? "The evening, still as landed" : "The evening, as landed";
+  var r = document.getElementById("receipt");
+  r.className = "receipt" + (refused ? " refused" : "");
+  r.textContent =
+    (refused ? "✗ REFUSED" : "✓ LANDED") + "  receipt #" + (receipt.id || "?") + "  by " + (receipt.author || "you") + "\n" +
+    "Intent: " + (receipt.intent || sentenceText(draft)) + "\n" +
+    "Before: " + (receipt.before || "—") + "\n" +
+    "After:  " + (receipt.after || sentenceText(draft)) + "\n" +
+    "Proof:  " + ((receipt.proof || []).join(" · ") || "none") +
+    (refused ? "\nWhy not: " + (receipt.reasons || []).join(" ") : "");
+  document.getElementById("undo").disabled = hist.length === 0;
+  document.getElementById("back").hidden = !refused;
+  document.getElementById("regrow").href = "regrow.html?r=" + Wow.encode(
+    { v: 1, poc: "sentence", intent: sentenceText(draft), state: draft, receipt: receipt });
+}
+
+document.getElementById("undo").addEventListener("click", function () {
+  if (!hist.length) return;
+  var prev = hist.pop();
+  receipt = Wow.receipt("Undo to: " + sentenceText(prev), sentenceText(landed), sentenceText(prev), checksFor(prev), "you");
+  draft = clone(prev); landed = clone(prev); importNote = "";
+  render();
+});
+document.getElementById("back").addEventListener("click", function () { attempt(clone(landed)); });
+document.getElementById("copy").addEventListener("click", function () {
+  var url = shareUrl(), status = document.getElementById("shareStatus");
+  document.getElementById("shareOut").textContent = url;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(url).then(
+      function () { status.textContent = "Copied. Whoever opens it sees this sentence and its receipt."; },
+      function () { status.textContent = "Copy failed. Long-press the link below."; });
+  } else {
+    status.textContent = "Long-press the link below to copy it.";
+  }
+});
+
+render();
+</script>
+</body>
+</html>

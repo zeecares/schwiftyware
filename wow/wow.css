@@ -1,0 +1,28 @@
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;font:17px/1.5 system-ui,-apple-system,sans-serif;background:#0b1020;color:#f2f4ff}
+a{color:#8be9d8}
+header{position:sticky;top:0;z-index:10;background:rgba(11,16,32,.94);backdrop-filter:blur(8px);border-bottom:1px solid #26305a}
+.bar{display:flex;align-items:center;gap:10px;padding:6px 12px;min-height:52px}
+.brand{font-weight:800;white-space:nowrap;color:#fff;text-decoration:none}
+nav{display:flex;gap:6px;overflow-x:auto;flex-wrap:nowrap;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+nav::-webkit-scrollbar{display:none}
+nav a{white-space:nowrap;padding:10px 12px;border:1px solid #33407a;border-radius:999px;text-decoration:none;min-height:44px;display:flex;align-items:center}
+main{max-width:720px;margin:0 auto;padding:18px 16px 64px}
+h1{font-size:clamp(30px,8vw,52px);line-height:1.05;margin:.2em 0}
+.lede{color:#c6cdf5;font-size:19px}
+.script{background:#151d3d;border:1px solid #2b3870;border-radius:16px;padding:14px 16px}
+button,.btn{min-height:48px;padding:12px 18px;border-radius:14px;border:1px solid #3a4a94;background:#1b2752;color:#fff;font:inherit;font-weight:700;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+button:active{transform:scale(.98)}
+.primary{background:#0c6b66;border-color:#12a594}
+.danger{background:#6b1230;border-color:#c22a55}
+.bricks{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.brick{min-height:48px;border-radius:12px;background:#232f66;border:1px solid #46579f}
+.brick[aria-pressed="true"]{background:#0c6b66;border-color:#2ee6c8;color:#fff}
+.receipt{background:#0e2a24;border:1px solid #176b57;border-radius:16px;padding:14px 16px;white-space:pre-wrap;word-break:break-word}
+.refused{background:#3a1020;border-color:#8a2447}
+.small{color:#aab4e8;font-size:14px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+input[type=text]{width:100%;min-height:52px;border-radius:14px;border:1px solid #3a4a94;background:#101836;color:#fff;font:inherit;padding:12px 14px}
+input[type=range]{width:100%;min-height:48px}
+:focus-visible{outline:3px solid #2ee6c8;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
